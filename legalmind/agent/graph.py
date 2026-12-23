@@ -23,9 +23,13 @@ from legalmind.llm.gateway import LLMGateway, estimate_tokens
 logger = logging.getLogger(__name__)
 
 MARKER = re.compile(r"\[S(\d+)\]")
-# Some models, such as gpt-oss, use their own brackets and may add line numbers: 【S1†L2-L4】.
-WIDE_MARKER = re.compile(r"【(\s*S\d+[^】]*)】")
-MARKER_GROUP = re.compile(r"\[(S\d+(?:\s*[,;]\s*S\d+)+)\]")
+# Models do not keep to [S1]. gpt-oss also writes 【S1†L2-L4】, (source S1), [S1, S2], S1-S3 and S1.
+INVISIBLE = re.compile("[\u200b\u200c\u200d\u2060\ufeff]")
+MARKER_RANGE = re.compile(r"\bS(\d+)\s*[-\u2010-\u2014]\s*S(\d+)\b")
+MARKER_GROUP = re.compile(
+    r"【(\s*S\d+[^】]*)】|[\[(](\s*(?:sources?\s+)?S\d+(?:\s*(?:[,;&]|and)\s*S\d+)*\s*)[\])]", re.I
+)
+BARE_MARKER = re.compile(r"(?<!\[)\bS\d+\b(?!\])")
 MAX_LISTED_DOCUMENTS = 40
 MAX_PLAN_ATTEMPTS = 2
 NOT_FOUND = "I could not find this in your documents."
@@ -262,7 +266,9 @@ class LegalAgent:
         offset = len(state["sources"])
         result.update(
             error=None,
-            text=MARKER.sub(lambda m: f"[S{int(m[1]) + offset}]", _split_groups(output.text)),
+            text=MARKER.sub(
+                lambda m: f"[S{int(m[1]) + offset}]", _plain_markers(output.text, output.sources)
+            ),
             first_source=offset + 1,
             last_source=offset + len(output.sources),
         )
@@ -384,19 +390,32 @@ class LegalAgent:
         return {"answer": answer, "citations": citations, "notes": notes}
 
 
-def _split_groups(text: str) -> str:
-    """[S1, S2] and 【S1, S2】 become [S1][S2]."""
-    text = WIDE_MARKER.sub(
-        lambda m: "".join(f"[{part}]" for part in re.findall(r"\bS\d+\b", m[1])), text
+def _plain_markers(text: str, sources: list[dict[str, Any]]) -> str:
+    """Rewrite every way a model may cite a source as [S1]."""
+
+    def spread(match: re.Match[str]) -> str:
+        first, last = int(match[1]), int(match[2])
+        if not first <= last <= len(sources):
+            return match[0]
+        return ", ".join(f"S{number}" for number in range(first, last + 1))
+
+    def bare(match: re.Match[str]) -> str:
+        # "S3" can also be a real name in the document, such as a storage service.
+        number = int(match[0][1:])
+        named = any(re.search(rf"\b{match[0]}\b", source["text"]) for source in sources)
+        return match[0] if named or not 1 <= number <= len(sources) else f"[{match[0]}]"
+
+    text = MARKER_RANGE.sub(spread, INVISIBLE.sub("", text))
+    text = MARKER_GROUP.sub(
+        lambda m: "".join(f"[{part}]" for part in re.findall(r"\bS\d+\b", m[1] or m[2])), text
     )
-    return MARKER_GROUP.sub(
-        lambda m: "".join(f"[{part.strip()}]" for part in re.split(r"[,;]", m[1])), text
-    )
+    return BARE_MARKER.sub(bare, text)
 
 
 def check_citations(text: str, sources: list[dict[str, Any]]) -> tuple[str, list[dict[str, Any]]]:
     """Remove markers that point nowhere, and list the sources that were really cited."""
-    text = MARKER.sub(lambda m: m[0] if 1 <= int(m[1]) <= len(sources) else "", _split_groups(text))
+    text = _plain_markers(text, sources)
+    text = MARKER.sub(lambda m: m[0] if 1 <= int(m[1]) <= len(sources) else "", text)
     numbers = dict.fromkeys(int(m[1]) for m in MARKER.finditer(text))
     return text, [
         {

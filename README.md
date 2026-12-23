@@ -2,7 +2,7 @@
 
 An agent that reads legal documents, compares contracts and cites the page behind every answer.
 
-> **Status:** in development. Everything below is built and tested with local stand-ins for the AI provider and database. It has not been run against the real services yet. See [Status](#status).
+> **Status:** working. The main features are tested on Groq and MongoDB Atlas. See [Status](#status) for what is tested and how.
 
 ## What it does
 
@@ -54,7 +54,7 @@ Docker is covered in the [deployment guide](docs/DEPLOYMENT.md).
 Models are set in one line of `.env`, in the order they are tried:
 
 ```
-LLM_ROUTES=groq:openai/gpt-oss-120b,groq:openai/gpt-oss-20b,gemini:gemini-flash-latest
+LLM_ROUTES=groq:openai/gpt-oss-120b,groq:openai/gpt-oss-20b,gemini:gemini-flash-lite-latest
 ```
 
 Providers without a key are skipped. A fallback is used only when a model is unavailable, never because an answer looks poor, and the reply names the model that wrote it.

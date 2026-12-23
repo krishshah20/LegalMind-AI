@@ -15,7 +15,9 @@ class Settings(BaseSettings):
     app_env: Literal["development", "production"] = "development"
 
     # Language models, in the order they are tried. Providers without a key are skipped.
-    llm_routes: str = "groq:openai/gpt-oss-120b,groq:openai/gpt-oss-20b,gemini:gemini-flash-latest"
+    llm_routes: str = (
+        "groq:openai/gpt-oss-120b,groq:openai/gpt-oss-20b,gemini:gemini-flash-lite-latest"
+    )
     groq_api_key: SecretStr = SecretStr("")
     gemini_api_key: SecretStr = SecretStr("")
     openai_api_key: SecretStr = SecretStr("")

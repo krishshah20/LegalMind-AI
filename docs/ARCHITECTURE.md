@@ -15,7 +15,8 @@
 | `legalmind/speech.py` | Voice questions, optional |
 | `legalmind/services.py` | Builds everything once and connects it |
 | `ui` | Streamlit client. It only calls the API |
-| `evaluation` | Retrieval benchmark |
+| `evaluation` | Retrieval and answer benchmarks |
+| `finetuning` | Separate experiment, not used by the application |
 
 Services receive what they need when they are built. Tests use this to replace the AI provider, database and models, and run the rest unchanged.
 
@@ -94,4 +95,4 @@ While an answer is streaming, the model is never switched after the first word.
 
 - Processing runs inside the API process. A restart interrupts it, and the document is then marked as failed after 30 minutes.
 - Behind a proxy, login limits see the proxy's address unless the server is told to trust forwarded headers.
-- New documents can take a few seconds to appear in Atlas search.
+- Atlas needs about 10 seconds to index a new document. It is marked as ready once both indexes show all of it, or after 60 seconds.

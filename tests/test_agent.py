@@ -1,6 +1,7 @@
 """The agent through the API: planning, tools, chaining, approval, memory and failures."""
 
 import json
+import re
 
 import pytest
 
@@ -302,11 +303,24 @@ def test_citation_and_quote_checks():
     assert find_quote("the fee is 6", 1, numbered) == 0
 
 
-def test_reads_the_citation_style_of_gpt_oss():
+@pytest.mark.parametrize(
+    ("written", "expected"),
+    [
+        ("A【S2】. B【S1†L2-L4】. C【S1, S2】.", "A[S2]. B[S1]. C[S1][S2]."),
+        ("A (S1). B (source S2). C (S1 and S2).", "A [S1]. B [S2]. C [S1][S2]."),
+        ("A [ S2 ]. B [\u200bS1].", "A [S2]. B [S1]."),
+        ("A [S1\u2011S3]. | S2 |", "A [S1][S2][S3]. | [S2] |"),
+        ("A【S9】. B [S9]. 【note】", "A. B . 【note】"),
+        ("Stored on S4. S7 is no source.", "Stored on S4. S7 is no source."),
+    ],
+)
+def test_reads_every_citation_style(written, expected):
+    texts = ["one", "two", "three", "Files are kept on S4 servers."]
     sources = [
-        {"document_id": n, "filename": n, "page_start": 1, "page_end": 1, "text": n}
-        for n in ("lease", "nda")
+        {"document_id": t, "filename": t, "page_start": 1, "page_end": 1, "text": t} for t in texts
     ]
-    text, cited = check_citations("A【S2】. B【S1†L2-L4】. C【S1, S2】. D【S9】. 【note】", sources)
-    assert text == "A[S2]. B[S1]. C[S1][S2]. D. 【note】"
-    assert [c["document_id"] for c in cited] == ["nda", "lease"]
+    text, cited = check_citations(written, sources)
+    assert text == expected
+    assert {c["marker"] for c in cited} == set(
+        re.findall(r"S\d", "".join(re.findall(r"\[S\d\]", text)))
+    )

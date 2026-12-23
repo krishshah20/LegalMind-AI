@@ -53,7 +53,7 @@ def test_answer_benchmark_separates_code_checks_from_the_judge(services, ai):
     contract = Contract("lease", text, [present], [absent])
     ai.replies["text"] = "It is 900 dollars [S1]."
     ai.replies["Verdict"] = {
-        "declined": False,
+        "says_present": True,
         "correctness": "yes",
         "claims": 1,
         "supported_claims": 1,
@@ -66,5 +66,25 @@ def test_answer_benchmark_separates_code_checks_from_the_judge(services, ai):
     assert "Nothing. The contract has no answer." in ai.prompts("Verdict")[1]
     summary = report([*rows, {"answerable": True, "error": "LLMTemporaryError"}], "judge")
     assert "Correct | 100% (1 of 1)" in summary
-    assert "not in the contract | 100% (1 of 1)" in summary
+    assert "marked nothing | 100% (1 of 1)" in summary
     assert "1 did not finish" in summary
+
+
+def test_answer_benchmark_waits_for_the_rate_limit(monkeypatch):
+    import pytest
+
+    from evaluation import answer_benchmark
+    from legalmind.errors import LLMRateLimitError
+
+    waits, results = [], [LLMRateLimitError("busy"), "answer"]
+    monkeypatch.setattr(answer_benchmark.time, "sleep", waits.append)
+
+    def call():
+        result = results.pop(0) if results else LLMRateLimitError("busy")
+        if isinstance(result, Exception):
+            raise result
+        return result
+
+    assert answer_benchmark.patiently(call) == "answer" and waits == [65]
+    with pytest.raises(LLMRateLimitError):
+        answer_benchmark.patiently(call)

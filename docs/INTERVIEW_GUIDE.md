@@ -1,6 +1,6 @@
 # Interview guide
 
-Everything here matches the code. Say plainly what has not been measured yet: answer quality with a real model, and speed on MongoDB Atlas.
+Everything here matches the code. Say plainly what has not been measured yet: speed on MongoDB Atlas, and many users at once.
 
 ## The project in one minute
 
