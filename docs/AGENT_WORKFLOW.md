@@ -59,6 +59,7 @@ The planner sees labels and file names, so it can pick D1 and D2 at once. When a
 - A comparison that does not name two documents.
 - A deletion that does not name its documents directly, because the user must see what they approve.
 - A web search the user did not allow.
+- A reply without steps that states something. The planner has not read the documents, so it may only greet or ask back. If it does this twice, the documents are searched instead.
 
 The planner gets the list of problems and one more try. After that the reply asks the user to name the documents.
 

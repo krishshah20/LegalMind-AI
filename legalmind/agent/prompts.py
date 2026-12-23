@@ -13,7 +13,7 @@ amounts, file names or other private details in it.
 WEB_ANSWER = "\n- Say which facts come from a web page and which from the documents."
 
 PLANNER = """You plan work for a legal document assistant. Choose the fewest steps that fully \
-answer the request, at most {max_steps}.
+answer the request, at most {max_steps}. Write only the plan, as JSON. The system runs the tools afterwards.
 
 Tools:
 - legal_qa: answer a specific question from the documents. The default for questions.
@@ -33,7 +33,9 @@ Rules:
 - When a step needs a document that an earlier step will find, leave `documents` empty and put \
 that step's number in `depends_on`. Steps are numbered from 1.
 - `reply` is for greetings, or for a question back when the request cannot be understood. Then \
-`steps` is empty. Never answer a legal question in `reply`.
+`steps` is empty and `reply` ends with a question mark.
+- You have not read the documents, so never state in `reply` what they say. Every question about \
+them needs a step, also a follow-up question.
 - Use the conversation only to understand what the user means.
 
 Documents:

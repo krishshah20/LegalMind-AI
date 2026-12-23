@@ -43,8 +43,11 @@ Answers use only the sources given. Markers are checked, quotes are compared wit
 **Why plan first and not let the model loop over tools?**
 A loop can spend an unpredictable number of tokens, and free AI plans have tight limits. A plan can be checked, limited and shown before it runs.
 
+**What leaves the system during a web search?**
+Only the search words from the plan, and only when the user turned it on. Document text is never passed to that tool. The planner is told to keep private details out, but a model can ignore an instruction, so the exact words are shown under the answer.
+
 **What about prompt injection inside a contract?**
-The planner never sees document text, so a contract cannot choose tools. Source text is marked as untrusted. Deletion needs a click. Images in answers are removed, because an image address can leak data.
+The planner sees file names and the conversation, not the documents, so text in a contract cannot directly choose tools. An earlier answer could still quote it. Source text is marked as untrusted. Deletion needs a click. Images in answers are removed, because an image address can leak data.
 
 **How is one user's data kept from another?**
 Every search needs a scope that includes the user from the login token. Someone else's document returns "not found". Tests try 13 routes as a second user, and each one refuses.
@@ -67,6 +70,7 @@ Move document processing to a job queue, share rate limits through Redis, store 
 | Wider sections made my pipeline look better than it was | Added a baseline with the same amount of text, so the comparison is fair |
 | On real Atlas, a document said "ready" about 12 seconds before search could find it | The indexes update after the write. Processing now waits until both indexes show every section |
 | With the real model, correct answers sometimes had no citations | The model wrote 【S1】 instead of [S1]. My stand-in AI could never have shown that, so tests on the real services matter |
+| The planner once said "30 days" where the lease says 60, without searching | A prompt rule is not a guarantee. Code now refuses a planning reply that states a fact, and searches instead |
 | Half of the database connections failed with a TLS alert | Every node failed at random, and my public address kept changing between two values. Only one was allowed |
 
 ## Why is the fine-tuned model not in the application?
@@ -79,6 +83,6 @@ The first full run failed at 83% with no GPU memory left. I moved from batches o
 
 Use this now:
 
-> Built LegalMind AI, an agentic RAG application for legal documents (Python, FastAPI, LangGraph, MongoDB). Hybrid search with cross-encoder reranking raised Recall@5 from 0.59 to 0.73 on 270 lawyer-labelled questions from 25 real contracts. Includes OCR, verified citations, human approval for deletions, JWT accounts, 140+ automated tests and CI.
+> Built LegalMind AI, an agentic RAG application for legal documents (Python, FastAPI, LangGraph, MongoDB). Hybrid search with cross-encoder reranking raised Recall@5 from 0.59 to 0.73 on 270 lawyer-labelled questions from 25 real contracts. Includes OCR, verified citations, human approval for deletions, JWT accounts, 160+ automated tests and CI.
 
 Before adding claims about answer quality, run the live tests and `python -m evaluation.answer_benchmark`, and check a sample of the grades by hand.

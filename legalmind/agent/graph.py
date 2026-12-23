@@ -202,6 +202,20 @@ class LegalAgent:
         problems = []
         if not plan.steps and not plan.reply.strip():
             problems.append("The plan has no steps and no reply.")
+        if not plan.steps and _states_something(plan.reply, state["documents"]):
+            # The planner has not read the documents, so this would be invented.
+            if state["plan_attempts"] >= MAX_PLAN_ATTEMPTS:
+                question = plan.standalone_question.strip() or state["question"]
+                step = PlanStep(tool="legal_qa", query=question, documents=[], depends_on=[])
+                logger.warning("The planner answered by itself, searching instead")
+                return {
+                    "plan": {**plan.model_dump(), "reply": "", "steps": [step.model_dump()]},
+                    "problems": [],
+                }
+            problems.append(
+                "`reply` may only greet or ask something back, without facts or numbers, and must "
+                "end with a question mark. To answer from the documents, plan a legal_qa step."
+            )
         if len(plan.steps) > self._settings.max_plan_steps:
             problems.append(f"Use at most {self._settings.max_plan_steps} steps.")
         for number, step in enumerate(plan.steps, 1):
@@ -399,6 +413,18 @@ class LegalAgent:
         if used_search and not citations and answer != NOT_FOUND:
             notes.append("This answer has no citation, so check it against your documents.")
         return {"answer": answer, "citations": citations, "notes": notes}
+
+
+def _states_something(reply: str, documents: list[dict[str, str]]) -> bool:
+    """True if a reply without any step does more than greet or ask something back.
+
+    Numbers count as facts, except in file names. Without documents, it may also give a hint.
+    """
+    for document in documents:
+        reply = reply.replace(document["name"], "")
+    reply = reply.strip()
+    unasked = bool(documents) and bool(reply) and not reply.endswith("?")
+    return unasked or bool(re.search(r"\d", reply))
 
 
 def _plain_markers(text: str, sources: list[dict[str, Any]]) -> str:

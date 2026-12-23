@@ -89,6 +89,7 @@ This runs formatting, lint, type checks and all tests that need no credentials. 
 
 ## Documents
 
+- [Technical report](docs/TECHNICAL_REPORT.md): what was built, measured and left open
 - [Architecture and decisions](docs/ARCHITECTURE.md)
 - [API](docs/API_DOCUMENTATION.md)
 - [From file to answer](docs/RAG_PIPELINE.md)

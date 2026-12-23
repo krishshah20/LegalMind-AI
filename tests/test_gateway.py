@@ -166,7 +166,10 @@ def test_structured_output_sends_strict_schema(gateway, ai):
     assert sent["schema"]["additionalProperties"] is False
 
 
-@pytest.mark.parametrize("bad", ["not json", '{"title": 5}', "", (400, "json_validate_failed")])
+@pytest.mark.parametrize(
+    "bad",
+    ["not json", '{"title": 5}', "", (400, "json_validate_failed"), (400, "tool_use_failed")],
+)
 def test_invalid_output_is_repaired_once_on_the_same_model(gateway, ai, bad):
     ai.script = [bad, '{"title": "a", "pages": []}']
     assert gateway.structured(ASK, Item).title == "a"

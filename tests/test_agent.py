@@ -324,3 +324,24 @@ def test_reads_every_citation_style(written, expected):
     assert {c["marker"] for c in cited} == set(
         re.findall(r"S\d", "".join(re.findall(r"\[S\d\]", text)))
     )
+
+
+@pytest.mark.parametrize(
+    "reply",
+    ["The lease needs 30 days of notice.", "It is 30 days. Anything else?", "Yes, it does."],
+)
+def test_planner_cannot_answer_by_itself(alice, lease, ai, reply):
+    alice.upload("lease.pdf", lease)
+    ai.plan(reply=reply, question="How much notice ends the lease?")
+    ai.replies["text"] = "It is 60 days [S1]."
+    answer = alice.post("/chat", {"question": "And how much notice ends it?"}).json()
+    assert "plan a legal_qa step" in ai.prompts("Plan")[1]
+    assert answer["content"] == "It is 60 days [S1]." and answer["tools"] == ["legal_qa"]
+    assert answer["citations"][0]["filename"] == "lease.pdf"
+
+
+def test_planner_may_ask_back(alice, lease, ai):
+    alice.upload("lease2.pdf", lease)
+    ai.plan(reply="Do you mean lease2.pdf?")
+    answer = alice.post("/chat", {"question": "And the other one"}).json()
+    assert answer["content"] == "Do you mean lease2.pdf?" and len(ai.prompts("Plan")) == 1

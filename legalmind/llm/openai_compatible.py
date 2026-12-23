@@ -142,7 +142,8 @@ class OpenAICompatibleProvider:
                 "The AI service's usage limit was reached. Please wait and try again.",
                 retry_after=_seconds(error.response.headers.get("retry-after")),
             )
-        if "json_validate_failed" in body:
+        # The second one: the model tried to call a tool instead of writing its answer.
+        if "json_validate_failed" in body or "tool_use_failed" in body:
             return LLMInvalidOutputError("The AI service returned an answer in the wrong format.")
         if status >= 500 or status == 408:
             return LLMTemporaryError("The AI service is having problems. Please try again.")
