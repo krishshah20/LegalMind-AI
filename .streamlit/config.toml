@@ -1,0 +1,16 @@
+[theme]
+primaryColor = "#1f4e79"
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
+
+[runner]
+# Streamlit would otherwise print the value of any bare expression on the page
+magicEnabled = false
+
+[server]
+# In MB. Keep it equal to MAX_UPLOAD_MB
+maxUploadSize = 20

@@ -43,13 +43,13 @@ class Services:
         self.settings = settings
         self.db = db if db is not None else connect(settings)
         self.llm = build_gateway(settings)
-        embedder = embedder or FastEmbedder(settings.embedding_model)
+        embedder = embedder or FastEmbedder(settings.embedding_model, settings.model_dir)
         self.accounts = Accounts(self.db, settings)
         self.library = Library(self.db, embedder, ocr or OcrEngine(), settings)
         self.retrieval = RetrievalPipeline(
             self.db,
             *build_retrievers(self.db, embedder, settings),
-            reranker or CrossEncoderReranker(settings.reranker_model),
+            reranker or CrossEncoderReranker(settings.reranker_model, settings.model_dir),
             settings,
         )
         self._toolbox = Toolbox(self.library, self.retrieval, self.llm, settings)

@@ -61,6 +61,7 @@ class Settings(BaseSettings):
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     embedding_dimensions: int = Field(default=384, gt=0)
     reranker_model: str = "Xenova/ms-marco-MiniLM-L-6-v2"
+    model_dir: str = "data/models"  # models are downloaded here on first use
     retrieval_mode: RetrievalMode = "hybrid_rrf_rerank"
     candidate_count: int = Field(default=30, gt=0)
     top_k: int = Field(default=5, gt=0)
