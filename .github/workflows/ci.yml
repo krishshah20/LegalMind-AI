@@ -36,3 +36,6 @@ jobs:
       - if: matrix.target == 'api'
         name: The image starts its own code
         run: docker run --rm legalmind-api python -c "import legalmind.api.app, rapidocr_onnxruntime"
+      - if: matrix.target == 'api'
+        name: The search models work without a network
+        run: docker run --rm --network none legalmind-api python -m legalmind download

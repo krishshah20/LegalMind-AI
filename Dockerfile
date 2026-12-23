@@ -11,8 +11,12 @@ RUN apt-get update \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY legalmind ./legalmind
-RUN mkdir -p data && chown app data
+RUN mkdir -p data models && chown app data models
 USER app
+# The search models are part of the image, so no user waits for a download that may stall.
+ENV MODEL_DIR=/app/models
+RUN for try in 1 2 3; do timeout 180 python -m legalmind download && exit 0; done; exit 1
+ENV HF_HUB_OFFLINE=1
 VOLUME /app/data
 EXPOSE 8000
 HEALTHCHECK --start-period=30s CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=3)"]

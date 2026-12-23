@@ -75,20 +75,22 @@ Details: [architecture](ARCHITECTURE.md), [from file to answer](RAG_PIPELINE.md)
 |---|---|
 | Automated tests without credentials | 174 pass. They cover each account's separation, failures of the AI and database, and the interface |
 | Live tests on Groq and Atlas | All 6 pass (2026-12-24, with gpt-oss-20b): follow-up questions, missing information, comparison, summary and extraction, search across documents, account separation and approved deletion |
+| Docker Compose with Groq and Atlas | Account, scanned file, question, restart and deletion work |
 | Search, 270 questions on 25 real contracts | Recall@5 0.725 against 0.589, 95% interval of the gain +0.07 to +0.20. [Report](EVALUATION_REPORT.md) |
 | Fine-tuning, 536 unseen clauses | 87.7% against 44.4% for the base model and 86.6% for a simple classifier. [Report](FINETUNING_REPORT.md) |
 | Answer quality | Being measured. The free plan allows 100 requests a day, so the run takes more than one day. No number is claimed until it is finished |
 
-Problems that only the real services showed, all fixed and covered by tests:
+Problems that only the real services showed, all fixed:
 
 - Documents were marked ready before Atlas could find them.
 - Correct answers lost their citations, because the model used another bracket style.
 - On a follow-up question, the smaller model answered from the planning step without searching. It said 30 days where the lease says 60. Code now refuses such a reply and searches.
+- In a new container, the first question hung while a search model was downloading. The models are now part of the image, and CI checks that they work without a network.
 
 ## 7. Limits
 
 - Answer quality on real contracts is not measured yet.
-- Docker images are built by CI, but the full Compose setup has not been run.
+- The Compose setup was run on one computer with Atlas. Its option with a local MongoDB has not been run.
 - It has not been deployed to a cloud, and has not been tested with many users at once. Rate limits are kept in memory, so they work for one API process only.
 - Search speed was measured in memory, not on Atlas.
 - Web search depends on which pages Groq's tool opens. Photo descriptions were tried on a drawing only, and voice with a computer-spoken question only.
@@ -116,10 +118,10 @@ Start the interface in a second terminal with `streamlit run ui/app.py`. To look
 
 ## 9. How to deploy it
 
-`docker compose up --build` is meant to start the API and interface on one computer. For a server, follow the [deployment guide](DEPLOYMENT.md): production mode, HTTPS in front, metrics blocked from the internet, a limited database user and backups. No cloud hosting has been set up, because it can cost money.
+`docker compose up --build` starts the API and interface on one computer. For a server, follow the [deployment guide](DEPLOYMENT.md): production mode, HTTPS in front, metrics blocked from the internet, a limited database user and backups. No cloud hosting has been set up, because it can cost money.
 
 ## 10. What to do next
 
 1. Finish the answer measurement and check a sample by hand.
-2. Run the Compose setup, then deploy it to one cloud provider.
+2. Deploy the containers to one cloud provider.
 3. Move document processing to a job queue and rate limits to Redis before serving many users.

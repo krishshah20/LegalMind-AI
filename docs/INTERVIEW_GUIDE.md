@@ -71,6 +71,7 @@ Move document processing to a job queue, share rate limits through Redis, store 
 | On real Atlas, a document said "ready" about 12 seconds before search could find it | The indexes update after the write. Processing now waits until both indexes show every section |
 | With the real model, correct answers sometimes had no citations | The model wrote 【S1】 instead of [S1]. My stand-in AI could never have shown that, so tests on the real services matter |
 | The planner once said "30 days" where the lease says 60, without searching | A prompt rule is not a guarantee. Code now refuses a planning reply that states a fact, and searches instead |
+| In a new container, the first question hung on a model download | Everything the app needs at run time belongs in the image. CI now runs the models with the network turned off |
 | Half of the database connections failed with a TLS alert | Every node failed at random, and my public address kept changing between two values. Only one was allowed |
 
 ## Why is the fine-tuned model not in the application?

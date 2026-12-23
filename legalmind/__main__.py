@@ -35,11 +35,23 @@ def check() -> int:
     return 0 if result["ready"] else 1
 
 
+def download() -> None:
+    """Fetch the search models now, so that no user waits for them later."""
+    from legalmind.config import get_settings
+    from legalmind.retrieval.local_models import CrossEncoderReranker, FastEmbedder
+
+    settings = get_settings()
+    FastEmbedder(settings.embedding_model, settings.model_dir).embed(["test"])
+    CrossEncoderReranker(settings.reranker_model, settings.model_dir).score("test", ["test"])
+    print(f"The search models are ready in {settings.model_dir}.")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="legalmind")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("setup", help="create .env")
     commands.add_parser("check", help="test the database and model connections")
+    commands.add_parser("download", help="fetch the search models before first use")
     serve = commands.add_parser("serve", help="start the API")
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8000)
@@ -48,6 +60,8 @@ def main() -> int:
         setup()
     elif arguments.command == "check":
         return check()
+    elif arguments.command == "download":
+        download()
     else:
         import uvicorn
 

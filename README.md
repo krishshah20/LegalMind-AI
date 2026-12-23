@@ -38,6 +38,7 @@ python -m venv .venv
 pip install -r requirements-dev.txt
 python -m legalmind setup    # creates .env, then fill in MONGODB_URI and a key
 python -m legalmind check    # tests both connections
+python -m legalmind download # fetches the search models, about 180 MB
 python -m legalmind serve    # the API, http://127.0.0.1:8000/docs
 ```
 
@@ -80,7 +81,7 @@ This runs formatting, lint, type checks and all tests that need no credentials. 
 | MongoDB Atlas | Tested live: upload, both search indexes and separation between accounts |
 | Real AI provider | All 6 live tests pass with Groq and Atlas: questions with follow-ups, missing information, comparison, summary, extraction, search across documents, account separation and approved deletion |
 | Answer quality | Benchmark written and tested with a stand-in AI. **Not measured yet**, it needs an AI key: `python -m evaluation.answer_benchmark` |
-| Docker | Images are built by CI. The full Compose setup is **not tested yet** |
+| Docker | The Compose setup was run with Groq and Atlas: account, scanned file, question, restart and deletion. The `local-db` option is **not tested yet** |
 | Voice questions | A computer-spoken question was transcribed correctly by the real service. Not tried with a microphone |
 | Web search | Tried live: a legal question was answered with a link to the page. Finding the best page is not measured |
 | Photo descriptions | Tried live on a simple drawing, not on real photos |

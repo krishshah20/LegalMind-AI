@@ -6,6 +6,8 @@
 2. Run `docker compose up --build`.
 3. Open http://localhost:8501. The API documentation is at http://localhost:8000/docs.
 
+The search models are built into the API image, so the first build downloads about 180 MB more. After changing `EMBEDDING_MODEL` or `RERANKER_MODEL`, change them in the image too, because the container does not download models.
+
 ### With a local database
 
 `docker compose --profile local-db up --build` starts MongoDB with search included. Set this in `.env`:
