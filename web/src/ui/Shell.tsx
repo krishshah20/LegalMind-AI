@@ -1,5 +1,6 @@
 import { FileText, House, MessageSquareText, Plus, ScanText, Search, type LucideIcon } from 'lucide-react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { useWords } from '../lib/language'
 import { roleInfo } from '../lib/roles'
 import { useUser, useWorkspace } from '../lib/store'
 import { Button, Notice } from './kit'
@@ -22,6 +23,7 @@ export function Shell() {
   const user = useUser()
   const { problem, reload, documents, conversations } = useWorkspace()
   const { pathname } = useLocation()
+  const t = useWords()
   const chat = pathname.startsWith('/ask')
   return (
     <div className="flex h-dvh max-md:flex-col">
@@ -39,15 +41,15 @@ export function Shell() {
         </Link>
         <nav aria-label="Main" className="space-y-0.5 px-3">
           {NAV.map(({ to, label, icon: Icon }) => (
-            <NavLink key={to} to={to} end={to === '/'} title={label}
+            <NavLink key={to} to={to} end={to === '/'} title={t(label)}
               className={({ isActive }) => `flex h-10 items-center gap-3 rounded-control px-3 font-medium transition-colors max-lg:justify-center ${isActive ? 'bg-rail-raised text-white' : 'hover:bg-rail-raised/60 hover:text-white'}`}>
-              <Icon size={19} aria-hidden="true" /><span className="max-lg:sr-only">{label}</span>
+              <Icon size={19} aria-hidden="true" /><span className="max-lg:sr-only">{t(label)}</span>
             </NavLink>
           ))}
         </nav>
         <section aria-label="Conversations" className="mt-7 flex min-h-0 flex-1 flex-col px-3 max-lg:invisible">
           <div className="flex items-center justify-between pr-1 pl-3">
-            <h2 className="text-sm font-semibold text-white">Conversations</h2>
+            <h2 className="text-sm font-semibold text-white">{t('Conversations')}</h2>
             <Link to="/ask" aria-label="New conversation" title="New conversation" className="hover:bg-rail-raised rounded p-1.5 hover:text-white"><Plus size={17} /></Link>
           </div>
           <ul className="mt-1 min-h-0 flex-1 overflow-y-auto pb-2 [scrollbar-color:#3c645a_transparent] [scrollbar-width:thin]">
@@ -59,7 +61,7 @@ export function Shell() {
                 </NavLink>
               </li>
             ))}
-            {conversations?.length === 0 && <li className="px-3 py-1.5 text-sm">Your questions are kept here.</li>}
+            {conversations?.length === 0 && <li className="px-3 py-1.5 text-sm">{t('Your questions are kept here.')}</li>}
           </ul>
         </section>
         <NavLink to="/settings" title="Settings"
@@ -82,7 +84,7 @@ export function Shell() {
       <nav aria-label="Main" className="no-print bg-surface border-line flex shrink-0 border-t pb-[env(safe-area-inset-bottom)] md:hidden">
         {NAV.map(({ to, label, icon: Icon }) => (
           <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => `flex min-w-0 flex-1 flex-col items-center gap-0.5 py-2 text-xs font-medium ${isActive ? 'text-brand' : 'text-muted'}`}>
-            {({ isActive }) => <><Icon size={20} strokeWidth={isActive ? 2.4 : 1.8} aria-hidden="true" />{label}</>}
+            {({ isActive }) => <><Icon size={20} strokeWidth={isActive ? 2.4 : 1.8} aria-hidden="true" />{t(label)}</>}
           </NavLink>
         ))}
       </nav>

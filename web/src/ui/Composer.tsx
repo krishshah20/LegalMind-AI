@@ -2,7 +2,9 @@ import { ArrowUp, FileText, Globe, Mic, Square, X } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { api, message } from '../lib/api'
 import { count } from '../lib/format'
-import { useSession, useWorkspace } from '../lib/store'
+import { LANGUAGES, useWords, type Language } from '../lib/language'
+import { useSession, useUser, useWorkspace } from '../lib/store'
+import type { User } from '../lib/types'
 import { Button, DocIcon, Modal, Spinner, useNotify } from './kit'
 
 export interface Request {
@@ -25,6 +27,7 @@ export function Composer({ onSend, busy = false, locked = false, chosen, onChoos
 }) {
   const { options } = useSession()
   const { documents } = useWorkspace()
+  const t = useWords()
   const [text, setText] = useState(draft)
   const [picking, setPicking] = useState(false)
   const box = useRef<HTMLTextAreaElement>(null)
@@ -65,15 +68,16 @@ export function Composer({ onSend, busy = false, locked = false, chosen, onChoos
         className="placeholder:text-muted block w-full resize-none bg-transparent px-4 pt-3.5 pb-1.5 font-serif text-[1.15rem] leading-relaxed outline-none" />
       <div className="flex items-center gap-1 p-2">
         <Button look="quiet" icon={FileText} disabled={!ready.length || locked} onClick={() => setPicking(true)} className="min-w-0">
-          <span className="truncate">{selected.length ? count(selected.length, 'document') : ready.length ? 'All documents' : 'No documents yet'}</span>
+          <span className="truncate">{selected.length ? count(selected.length, 'document') : t(ready.length ? 'All documents' : 'No documents yet')}</span>
         </Button>
         {options?.web_search && (
           <button type="button" aria-pressed={web} onClick={() => onWeb(!web)} disabled={locked}
             title="Also search public web pages. Your documents are not sent, but the search words are."
             className={`btn btn-quiet ${web ? 'bg-sunken text-brand!' : ''}`}>
-            <Globe size={17} aria-hidden="true" /><span className="max-sm:sr-only">{web ? 'Web on' : 'Web off'}</span>
+            <Globe size={17} aria-hidden="true" /><span className="max-sm:sr-only">{t(web ? 'Web on' : 'Web off')}</span>
           </button>
         )}
+        <LanguageSwitch />
         <span className="flex-1" />
         {options?.voice && <Voice disabled={locked || busy} onText={(heard) => { setText((old) => (old ? `${old} ${heard}` : heard)); box.current?.focus() }} />}
         <button type="submit" aria-label="Ask" title="Ask" disabled={!text.trim() || busy || locked} className="btn btn-primary btn-icon">
@@ -116,11 +120,32 @@ function DocumentPicker({ chosen, onDone, onClose }: { chosen: string[]; onDone:
   )
 }
 
+/** The language of the answers, of voice questions and of the main screens. Saved for every device. */
+function LanguageSwitch() {
+  const user = useUser()
+  const { setUser } = useSession()
+  const notify = useNotify()
+  const change = async (language: Language) => {
+    try {
+      setUser(await api<User>('PATCH', '/auth/me', { language }))
+    } catch (error) {
+      notify(message(error), 'error')
+    }
+  }
+  return (
+    <select aria-label="Language" title="Language" value={user.language} onChange={(event) => void change(event.target.value as Language)}
+      className="text-muted hover:text-ink h-9 rounded-control bg-transparent px-1.5 text-sm font-semibold">
+      {(Object.keys(LANGUAGES) as Language[]).map((code) => <option key={code} value={code} lang={code} className="text-ink bg-surface">{LANGUAGES[code]}</option>)}
+    </select>
+  )
+}
+
 /** The text goes into the question box to be checked. It is never sent by itself. */
 function Voice({ onText, disabled }: { onText: (text: string) => void; disabled: boolean }) {
   const [state, setState] = useState<'idle' | 'recording' | 'reading'>('idle')
   const recorder = useRef<MediaRecorder | null>(null)
   const notify = useNotify()
+  const t = useWords()
   useEffect(() => () => recorder.current?.stream.getTracks().forEach((track) => track.stop()), [])
   if (!navigator.mediaDevices || !('MediaRecorder' in window)) return null
   const start = async () => {
@@ -149,9 +174,9 @@ function Voice({ onText, disabled }: { onText: (text: string) => void; disabled:
     active.start()
     setState('recording')
   }
-  if (state === 'recording') return <Button look="danger" icon={Square} onClick={() => recorder.current?.stop()}>Stop recording</Button>
+  if (state === 'recording') return <Button look="danger" icon={Square} onClick={() => recorder.current?.stop()}>{t('Stop recording')}</Button>
   return (
-    <button type="button" className="btn btn-quiet btn-icon" aria-label="Ask by voice" title="Ask by voice" disabled={disabled || state === 'reading'} onClick={start}>
+    <button type="button" className="btn btn-quiet btn-icon" aria-label={t('Ask by voice')} title={t('Ask by voice')} disabled={disabled || state === 'reading'} onClick={start}>
       {state === 'reading' ? <Spinner /> : <Mic size={18} aria-hidden="true" />}
     </button>
   )

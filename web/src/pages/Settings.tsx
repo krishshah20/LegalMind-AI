@@ -5,7 +5,7 @@ import { applyTheme, getTheme, useSession, useUser, type Theme } from '../lib/st
 import type { User } from '../lib/types'
 import { Button, Field, Notice, PageHead, useNotify, useTitle } from '../ui/kit'
 import { PasswordField, useForm } from './Auth'
-import { RoleChoice } from './Welcome'
+import { LanguageChoice, RoleChoice } from './Welcome'
 
 const Part = ({ title, detail, children }: { title: string; detail: string; children: ReactNode }) => (
   <section className="border-line grid gap-x-12 gap-y-5 border-t py-9 lg:grid-cols-[15rem_minmax(0,34rem)]">
@@ -46,16 +46,18 @@ function Profile() {
   const { problem, busy, submit } = useForm()
   const [name, setName] = useState(user.name)
   const [role, setRole] = useState(user.role!)
-  const changed = name.trim() !== user.name || role !== user.role
+  const [language, setLanguage] = useState(user.language)
+  const changed = name.trim() !== user.name || role !== user.role || language !== user.language
   return (
     <Part title="Profile" detail="Your role sets how answers are written, and which tools and questions come first.">
       <form className="space-y-6" onSubmit={submit(() => ({}), async () => {
-        const saved = await api<User>('PATCH', '/auth/me', { name, role })
+        const saved = await api<User>('PATCH', '/auth/me', { name, role, language })
         setUser(saved)
         setName(saved.name)
         notify('Profile saved')
       })}>
         <Field label="Name" autoComplete="name" maxLength={60} value={name} onChange={(event) => setName(event.target.value)} />
+        <LanguageChoice value={language} onChange={setLanguage} />
         <fieldset><legend className="mb-1.5 text-sm font-semibold">How you use this app</legend><RoleChoice value={role} onChange={setRole} /></fieldset>
         {problem && <Notice kind="error">{problem}</Notice>}
         <Button type="submit" look="primary" busy={busy} disabled={!changed}>Save profile</Button>

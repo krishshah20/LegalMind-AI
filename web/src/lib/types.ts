@@ -1,3 +1,5 @@
+import type { Language } from './language'
+
 export type Role = 'lawyer' | 'student' | 'researcher' | 'business' | 'other'
 
 export interface User {
@@ -5,6 +7,7 @@ export interface User {
   email: string
   name: string
   role: Role | null
+  language: Language
   created_at: string | null
 }
 export interface Options {

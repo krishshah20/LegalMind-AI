@@ -3,8 +3,9 @@ import { memo, useEffect, useId, useMemo, useState, type ReactNode } from 'react
 import Markdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { pages, spoken } from '../lib/format'
+import { LANGUAGES, languageOf, readAloud, useWords } from '../lib/language'
 import type { Answer as AnswerData, Citation } from '../lib/types'
-import { Button, Warning } from './kit'
+import { Button, useNotify, Warning } from './kit'
 
 const slug = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-')
 const plain = (node: ReactNode): string =>
@@ -21,6 +22,7 @@ interface Props {
 
 export const AnswerText = memo(function AnswerText({ answer, active, onCite }: Props) {
   const scope = useId()
+  const t = useWords()
   const components = useMemo<Components>(() => {
     const heading = ({ children }: { children?: ReactNode }) => <h3 id={scope + slug(plain(children).trim())}>{children}</h3>
     return {
@@ -54,7 +56,7 @@ export const AnswerText = memo(function AnswerText({ answer, active, onCite }: P
     <>
       {headings.length > 2 && (
         <nav aria-label="Parts of this answer" className="no-print mb-5 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
-          <span className="text-muted">Jump to</span>
+          <span className="text-muted">{t('Jump to')}</span>
           {headings.map((text, index) => (
             <button key={index} type="button" className="text-brand py-1 text-left font-semibold underline-offset-4 hover:underline"
               onClick={() => document.getElementById(scope + slug(text))?.scrollIntoView({ behavior: 'smooth' })}>
@@ -73,12 +75,13 @@ export const AnswerText = memo(function AnswerText({ answer, active, onCite }: P
 })
 
 export function Answer({ answer, active, onCite }: Props) {
+  const t = useWords()
   return (
     <div className="space-y-5">
       <AnswerText answer={answer} active={active} onCite={onCite} />
       {answer.citations.length > 0 && onCite && (
         <section aria-label="Sources">
-          <h3 className="text-sm font-semibold">Sources</h3>
+          <h3 className="text-sm font-semibold">{t('Sources')}</h3>
           <ul className="mt-1.5 -ml-2">
             {answer.citations.map((citation) => (
               <li key={citation.marker}>
@@ -101,6 +104,8 @@ export function Answer({ answer, active, onCite }: Props) {
 }
 
 function Actions({ content }: { content: string }) {
+  const t = useWords()
+  const notify = useNotify()
   const [copied, setCopied] = useState(false)
   const [speaking, setSpeaking] = useState(false)
   useEffect(() => () => { if (speaking) speechSynthesis.cancel() }, [speaking])
@@ -109,19 +114,19 @@ function Actions({ content }: { content: string }) {
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
   }
-  const speak = () => {
+  const speak = async () => {
     speechSynthesis.cancel()
     if (speaking) return setSpeaking(false)
-    const utterance = new SpeechSynthesisUtterance(spoken(content))
-    utterance.onend = utterance.onerror = () => setSpeaking(false)
     setSpeaking(true)
-    speechSynthesis.speak(utterance)
+    if (await readAloud(spoken(content), () => setSpeaking(false))) return
+    setSpeaking(false)
+    notify(`This device has no ${LANGUAGES[languageOf(content)]} voice. Add one in its speech settings, or try Edge or an Android phone.`, 'error')
   }
   return (
     <div className="no-print -ml-3 flex">
-      <Button look="quiet" icon={copied ? Check : Copy} onClick={copy}>{copied ? 'Copied' : 'Copy'}</Button>
+      <Button look="quiet" icon={copied ? Check : Copy} onClick={copy}>{t(copied ? 'Copied' : 'Copy')}</Button>
       {'speechSynthesis' in window && (
-        <Button look="quiet" icon={speaking ? Square : Volume2} onClick={speak}>{speaking ? 'Stop reading' : 'Read aloud'}</Button>
+        <Button look="quiet" icon={speaking ? Square : Volume2} onClick={speak}>{t(speaking ? 'Stop reading' : 'Read aloud')}</Button>
       )}
     </div>
   )

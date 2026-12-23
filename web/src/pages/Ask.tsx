@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { api, message, stream } from '../lib/api'
 import { when } from '../lib/format'
+import { useWords } from '../lib/language'
 import { roleInfo } from '../lib/roles'
 import { useUser, useWorkspace } from '../lib/store'
 import type { ChatResult, Citation, Message } from '../lib/types'
@@ -25,6 +26,7 @@ export function Ask() {
   const navigate = useNavigate()
   const notify = useNotify()
   const user = useUser()
+  const t = useWords()
   const { documents, conversations, loadConversations, removeConversation, reload } = useWorkspace()
   const [messages, setMessages] = useState<Message[] | null>(id ? null : [])
   const [problem, setProblem] = useState('')
@@ -138,7 +140,7 @@ export function Ask() {
   const fresh = messages?.length === 0 && !running
   const box = (
     <Composer busy={!!running && !running.problem} locked={!!approval || messages === null} chosen={chosen} onChoose={setChosen} web={web} onWeb={setWeb} draft={draft} autoFocus
-      placeholder={approval ? 'Answer the request above first' : fresh ? 'Ask about your documents' : 'Ask a follow-up question'}
+      placeholder={approval ? 'Answer the request above first' : t(fresh ? 'Ask about your documents' : 'Ask a follow-up question')}
       onSend={(text) => { setDraft(''); void send({ question: text, documents: chosen, web }) }} />
   )
   const heading = 'font-serif text-[1.55rem] leading-snug font-medium tracking-[-0.012em] whitespace-pre-line [overflow-wrap:anywhere]'
@@ -146,7 +148,7 @@ export function Ask() {
     <div className="flex h-full">
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="no-print border-line flex h-14 shrink-0 items-center gap-1 border-b pr-3 pl-7 max-md:pl-4">
-          <p className="min-w-0 flex-1 truncate text-sm font-semibold">{title ?? 'New conversation'}</p>
+          <p className="min-w-0 flex-1 truncate text-sm font-semibold">{title ?? t('New conversation')}</p>
           <IconButton label="Conversation history" icon={History} onClick={() => setDialog('history')} className="lg:hidden" />
           {id && <IconButton label="Delete this conversation" icon={Trash2} onClick={() => setDialog('delete')} />}
           {id && <Link to="/ask" className="btn btn-quiet"><Plus size={17} aria-hidden="true" /><span className="max-sm:sr-only">New</span></Link>}
@@ -158,10 +160,10 @@ export function Ask() {
             {!problem && messages === null && <div className="pt-10"><Lines count={6} /></div>}
             {fresh && (
               <div className="pt-[12vh] pb-8 max-md:pt-10">
-                <h1 className="title">What do you want to know?</h1>
+                <h1 className="title">{t('What do you want to know?')}</h1>
                 {documents?.some((item) => item.status === 'ready') ? (
                   <ul className="border-line divide-line mt-6 divide-y border-y">
-                    {roleInfo(user.role).questions.map((text) => (
+                    {roleInfo(user.role).questions.map(t).map((text) => (
                       <li key={text}><button type="button" onClick={() => send({ question: text, documents: chosen, web })} className="hover:bg-sunken/70 w-full px-2 py-3.5 text-left font-serif text-[1.12rem]">{text}</button></li>
                     ))}
                   </ul>
@@ -201,9 +203,9 @@ export function Ask() {
                 <h2 className={heading}>{running.question}</h2>
                 {running.text && <div className="mt-5"><AnswerText answer={{ content: running.text, citations: [], notes: [] }} /></div>}
                 {running.problem ? (
-                  <div className="mt-5"><Notice kind="error" title="This question was not answered" action={<Button onClick={() => send(running)}>Try again</Button>}>{running.problem}</Notice></div>
+                  <div className="mt-5"><Notice kind="error" title={t('This question was not answered')} action={<Button onClick={() => send(running)}>{t('Try again')}</Button>}>{running.problem}</Notice></div>
                 ) : (
-                  <p role="status" className="text-muted mt-5 flex items-center gap-2.5"><Spinner />{running.status}</p>
+                  <p role="status" className="text-muted mt-5 flex items-center gap-2.5"><Spinner />{t(running.status)}</p>
                 )}
               </article>
             )}

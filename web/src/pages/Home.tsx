@@ -2,6 +2,7 @@ import { ArrowRight, Upload } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { when } from '../lib/format'
+import { useWords } from '../lib/language'
 import { roleInfo, TASKS } from '../lib/roles'
 import { useUser, useWorkspace } from '../lib/store'
 import { Composer } from '../ui/Composer'
@@ -12,6 +13,7 @@ export function Home() {
   useTitle('Home')
   const user = useUser()
   const role = roleInfo(user.role)
+  const t = useWords()
   const navigate = useNavigate()
   const { documents, conversations } = useWorkspace()
   const [chosen, setChosen] = useState<string[]>([])
@@ -30,16 +32,16 @@ export function Home() {
 
       {documents?.length === 0 ? (
         <div className="mt-8">
-          <Empty title="Add your first document" action={<FilePicker look="primary" />}>
+          <Empty title={t('Add your first document')} action={<FilePicker look="primary" />}>
             Start with a contract, a lease, a judgment or a photo of a page. Then ask about it, and every answer shows where it came from.
           </Empty>
         </div>
       ) : (
         <div className="mt-8">
-          <Composer onSend={ask} chosen={chosen} onChoose={setChosen} web={web} onWeb={setWeb} placeholder="Ask about your documents" autoFocus />
+          <Composer onSend={ask} chosen={chosen} onChoose={setChosen} web={web} onWeb={setWeb} placeholder={t('Ask about your documents')} autoFocus />
           {ready && (
             <ul className="mt-3 flex flex-col items-start gap-0.5">
-              {role.questions.map((question) => (
+              {role.questions.map(t).map((question) => (
                 <li key={question}>
                   <button type="button" onClick={() => ask(question)} className="text-muted hover:text-brand group flex items-start gap-2 rounded py-1 text-left font-serif text-[1.08rem]">
                     <ArrowRight size={16} className="mt-1.5 shrink-0" aria-hidden="true" />{question}
@@ -61,7 +63,7 @@ export function Home() {
       <div className="mt-12 grid gap-x-14 grid-cols-1 gap-y-11 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section>
           <div className="mb-2 flex min-h-10 items-center justify-between">
-            <h2 className="heading">Recent documents</h2>
+            <h2 className="heading">{t('Recent documents')}</h2>
             {!!documents?.length && <FilePicker look="quiet" icon={Upload} />}
           </div>
           {!documents ? <Lines /> : !documents.length ? <p className="text-muted">Documents you add appear here.</p> : (
@@ -79,7 +81,7 @@ export function Home() {
           )}
           {(documents?.length ?? 0) > 5 && <Link to="/documents" className="text-brand mt-3 inline-block font-semibold underline-offset-4 hover:underline">All {documents!.length} documents</Link>}
 
-          <h2 className="heading mt-11 mb-2">Recent conversations</h2>
+          <h2 className="heading mt-11 mb-2">{t('Recent conversations')}</h2>
           {!conversations ? <Lines /> : !conversations.length ? <p className="text-muted">Questions you ask are kept here, with their sources.</p> : (
             <ul className="divide-line border-line divide-y border-y">
               {conversations.slice(0, 5).map((item) => (
@@ -95,7 +97,7 @@ export function Home() {
         </section>
 
         <section>
-          <h2 className="heading mb-2 flex min-h-10 items-center">Work on a document</h2>
+          <h2 className="heading mb-2 flex min-h-10 items-center">{t('Work on a document')}</h2>
           <ul className="space-y-1">
             {role.tasks.map((task) => (
               <li key={task}>

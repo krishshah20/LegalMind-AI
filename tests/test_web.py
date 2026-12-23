@@ -254,6 +254,41 @@ def test_ask_cite_and_continue(page, ai):
     expect(page.get_by_text("Your questions are kept here.")).to_be_visible()
 
 
+def test_language_changes_screens_answers_and_reading(page, ai):
+    """The voice is replaced, because build servers have none."""
+    page.add_init_script(
+        """window.spoken = []
+        const voice = { lang: 'hi-IN', name: 'Test' }
+        Object.defineProperty(speechSynthesis, 'getVoices', { value: () => [voice] })
+        Object.defineProperty(speechSynthesis, 'speak', { value: (one) => {
+          window.spoken.push([one.lang, one.text]); setTimeout(() => one.onend?.()) } })
+        window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text } }"""
+    )
+    register(page)
+    upload(page, ("lease.pdf", LEASE), ("nda.pdf", NDA))
+    page.goto("/ask")
+    page.get_by_label("Language").select_option("hi")
+    expect(page.get_by_role("heading", name="आप क्या जानना चाहते हैं?")).to_be_visible()
+    page.reload()
+    expect(page.get_by_label("Language")).to_have_value("hi")
+    ai.replies["text"] = "60 दिन का लिखित नोटिस देना होगा [S1]। यह लिखित होना चाहिए।"
+    page.get_by_label("Your question").fill("कितने दिन का नोटिस देना होगा?")
+    page.get_by_role("button", name="Ask", exact=True).click()
+    expect(page.get_by_text("60 दिन का लिखित नोटिस")).to_be_visible()
+    shot(page, "hindi")
+    page.get_by_role("button", name="सुनें").click()
+    page.wait_for_function("spoken.length === 2")
+    assert [lang for lang, _ in page.evaluate("spoken")] == ["hi-IN", "hi-IN"]
+    assert "S1" not in str(page.evaluate("spoken"))
+
+    ai.replies["text"] = "60 દિવસની લેખિત નોટિસ આપવી પડે [S1]."
+    page.get_by_label("Your question").fill("કેટલા દિવસની નોટિસ આપવી પડે?")
+    page.get_by_role("button", name="Ask", exact=True).click()
+    expect(page.get_by_text("60 દિવસની લેખિત નોટિસ")).to_be_visible()
+    page.get_by_role("button", name="सुनें").last.click()
+    expect(page.get_by_text("This device has no ગુજરાતી voice")).to_be_visible()
+
+
 def test_deleting_needs_a_yes_and_survives_a_reload(page):
     register(page)
     upload(page, ("lease.pdf", LEASE), ("nda.pdf", NDA))
