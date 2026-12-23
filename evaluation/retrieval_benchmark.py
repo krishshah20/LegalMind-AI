@@ -219,8 +219,9 @@ def report(results: dict[str, Any]) -> str:
         "",
         "## Answers",
         "",
-        "Correctness, faithfulness, citation accuracy and hallucination rate: **not run**. They "
-        "need an AI provider key.",
+        "Correctness, faithfulness, citations and invented answers are measured separately, "
+        "because they need an AI provider. See `docs/ANSWER_REPORT.md`. If that file does not "
+        "exist, they have **not been run**.",
         "",
     ]
     return "\n".join(lines)

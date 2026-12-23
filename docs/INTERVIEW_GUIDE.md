@@ -72,4 +72,4 @@ Use this now:
 
 > Built LegalMind AI, an agentic RAG application for legal documents (Python, FastAPI, LangGraph, MongoDB). Hybrid search with cross-encoder reranking raised Recall@5 from 0.59 to 0.73 on 270 lawyer-labelled questions from 25 real contracts. Includes OCR, verified citations, human approval for deletions, JWT accounts, 140+ automated tests and CI.
 
-Before adding claims about answer quality, run the live tests and measure it.
+Before adding claims about answer quality, run the live tests and `python -m evaluation.answer_benchmark`, and check a sample of the grades by hand.

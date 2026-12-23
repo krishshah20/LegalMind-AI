@@ -46,4 +46,4 @@ Mean difference with a 95% bootstrap interval over contracts. If the interval in
 
 ## Answers
 
-Correctness, faithfulness, citation accuracy and hallucination rate: **not run**. They need an AI provider key.
+Correctness, faithfulness, citations and invented answers are measured separately, because they need an AI provider. See `docs/ANSWER_REPORT.md`. If that file does not exist, they have **not been run**.

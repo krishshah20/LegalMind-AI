@@ -41,3 +41,30 @@ def test_interval_contains_the_mean_and_respects_groups():
     ours, base = [1.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0]
     assert difference_interval(ours, base, ["a", "a", "b", "b"]) == (0, 1)
     assert difference_interval(base, base, ["a", "a", "b", "b"]) == (0, 0)
+
+
+def test_answer_benchmark_separates_code_checks_from_the_judge(services, ai):
+    from evaluation.answer_benchmark import report, run
+    from evaluation.dataset import Contract, Question
+
+    text = "1. Rent\nThe rent is 900 dollars. " + "Filler words here. " * 20
+    present = Question("Rent", "What is the rent?", [(8, 33)])
+    absent = Question("Rent", "What about parking rent?", [])
+    contract = Contract("lease", text, [present], [absent])
+    ai.replies["text"] = "It is 900 dollars [S1]."
+    ai.replies["Verdict"] = {
+        "declined": False,
+        "correctness": "yes",
+        "claims": 1,
+        "supported_claims": 1,
+    }
+    rows = run(services, services.llm, [(contract, present), (contract, absent)])
+    assert [(r["answerable"], r["right_citations"], r["citations"]) for r in rows] == [
+        (True, 1, 1),
+        (False, 0, 1),
+    ]
+    assert "Nothing. The contract has no answer." in ai.prompts("Verdict")[1]
+    summary = report([*rows, {"answerable": True, "error": "LLMTemporaryError"}], "judge")
+    assert "Correct | 100% (1 of 1)" in summary
+    assert "not in the contract | 100% (1 of 1)" in summary
+    assert "1 did not finish" in summary

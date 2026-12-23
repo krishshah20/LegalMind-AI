@@ -77,7 +77,7 @@ This runs formatting, lint, type checks and all tests that need no credentials. 
 | Embedding, reranking and OCR models | Tested with the real models |
 | Retrieval benchmark | [Measured on real contracts](docs/EVALUATION_REPORT.md) |
 | Real AI provider and MongoDB Atlas | **Not tested yet** |
-| Answer quality | **Not measured yet** |
+| Answer quality | Benchmark written and tested with a stand-in AI. **Not measured yet**, it needs an AI key: `python -m evaluation.answer_benchmark` |
 | Docker | Images are built by CI. The full Compose setup is **not tested yet** |
 | Voice questions | Built, tested with stand-ins |
 | Fine-tuning experiment | Not started |
