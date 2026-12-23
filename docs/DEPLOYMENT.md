@@ -8,6 +8,10 @@
 
 The search models are built into the API image, so the first build downloads about 180 MB more. After changing `EMBEDDING_MODEL` or `RERANKER_MODEL`, change them in the image too, because the container does not download models.
 
+### If the page stops opening
+
+On a computer with little free memory, Windows can stop Docker's virtual machine. Docker starts the app again by itself, but http://localhost:8501 may stay closed. Close some programs and run `docker compose restart`.
+
 ### With a local database
 
 `docker compose --profile local-db up --build` starts MongoDB with search included. Set this in `.env`:

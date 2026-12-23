@@ -73,7 +73,7 @@ Details: [architecture](ARCHITECTURE.md), [from file to answer](RAG_PIPELINE.md)
 
 | What | Result |
 |---|---|
-| Automated tests without credentials | 174 pass. They cover each account's separation, failures of the AI and database, and the interface |
+| Automated tests without credentials | 175 pass. They cover each account's separation, failures of the AI and database, and the interface |
 | Live tests on Groq and Atlas | All 6 pass (2026-12-24, with gpt-oss-20b): follow-up questions, missing information, comparison, summary and extraction, search across documents, account separation and approved deletion |
 | Docker Compose with Groq and Atlas | Account, scanned file, question, restart and deletion work |
 | Search, 270 questions on 25 real contracts | Recall@5 0.725 against 0.589, 95% interval of the gain +0.07 to +0.20. [Report](EVALUATION_REPORT.md) |
@@ -93,8 +93,8 @@ Problems that only the real services showed, all fixed:
 - The Compose setup was run on one computer with Atlas. Its option with a local MongoDB has not been run.
 - It has not been deployed to a cloud, and has not been tested with many users at once. Rate limits are kept in memory, so they work for one API process only.
 - Search speed was measured in memory, not on Atlas.
-- Web search depends on which pages Groq's tool opens. Photo descriptions were tried on a drawing only, and voice with a computer-spoken question only.
-- Free AI plans have tight limits. Long documents can take a minute or more.
+- Web search depends on which pages Groq's tool opens. In one of two live tries it opened the right page but missed the clause. The choice of text was improved afterwards, and still needs another live try. Photo descriptions were tried on a drawing only, and voice with a computer-spoken question only.
+- Free AI plans have tight limits, per minute and per day. In December 2026 Groq allowed 100 requests a day on gpt-oss-120b and 200,000 tokens a day on gpt-oss-20b. Long documents can take a minute or more.
 - The models work best in English.
 - It explains documents. It is not legal advice.
 

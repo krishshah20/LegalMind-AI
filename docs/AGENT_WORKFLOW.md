@@ -26,7 +26,7 @@ flowchart TD
 | `legal_qa` | Best 5 sections | Finds the text that answers a question |
 | `cross_document_search` | Best 30 chunks | Finds which documents cover something, at most two sections each |
 | `legal_research` | Four searches | Looks at a question from several angles |
-| `web_search` | Up to 3 web pages | Looks up public information. Only if the user allows it |
+| `web_search` | Up to 2 web pages | Looks up public information. Only if the user allows it |
 | `summarise` | Whole document | Summarises in parts, then merges |
 | `compare` | Two whole documents | Compares clause by clause |
 | `extract` | Whole document | Lists facts with an exact quote |
@@ -83,6 +83,7 @@ Off by default, and allowed for one question at a time with `web: true` or the s
 
 - The search tool receives only the query from the plan, never document text. The planner has seen the question, the recent conversation and file names, so it is told to leave out names, amounts and other private details. That is an instruction to a model, not a guarantee. The exact words that were sent are shown under the answer.
 - Groq's browser tool runs the search. Only pages it really opened become sources, and each citation links to its page.
+- A long page is cut into parts, and six are read. They are chosen in turns by shared words and by the reranker. In a check on 40 questions about long contracts, this held the marked answer in 36 cases, against 28 for three parts chosen by shared words. That check used contracts, not web pages.
 - Web text is marked as untrusted, like document text, and cannot choose tools because the plan is already made.
 - Web pages can be wrong or out of date, and the tool may not open the best one.
 

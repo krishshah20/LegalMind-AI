@@ -3,6 +3,7 @@
 Only pages that were really opened are returned, so an answer can cite text that exists.
 """
 
+import logging
 import re
 from typing import Any
 from urllib.parse import urlsplit
@@ -11,11 +12,16 @@ from legalmind.config import Settings
 from legalmind.errors import ConfigurationError, NotFoundError
 from legalmind.llm import parse_route
 from legalmind.llm.openai_compatible import OpenAICompatibleProvider
+from legalmind.retrieval.models import Reranker
 from legalmind.retrieval.retrievers import tokenize
 
-MAX_PAGES = 3
-PART_SIZE = 1500
-PARTS_PER_PAGE = 2
+logger = logging.getLogger(__name__)
+
+MAX_PAGES = 2
+PART_SIZE = 1200
+PART_OVERLAP = 200  # so a clause is not cut in half
+PARTS_PER_PAGE = 6
+MAX_RERANKED = 20  # parts per page, because the reranker is slow
 INSTRUCTIONS = (
     "Search the web for the question below. Open the one or two best pages, official ones first, "
     "then answer in one sentence.\n\nQuestion: "
@@ -23,8 +29,9 @@ INSTRUCTIONS = (
 
 
 class WebSearch:
-    def __init__(self, settings: Settings):
+    def __init__(self, settings: Settings, reranker: Reranker):
         self._settings = settings
+        self._reranker = reranker
 
     @property
     def available(self) -> bool:
@@ -43,10 +50,30 @@ class WebSearch:
         for page in opened:
             address, text = page["url"], _clean(page["content"], page["url"])
             if urlsplit(address).scheme in ("http", "https") and len(text) > 100:
-                sources.setdefault(address, _source(address, text, query))
+                sources.setdefault(address, _source(address, text, self._best(text, query)))
         if not sources:
             raise NotFoundError("The web search opened no readable page. Try other words.")
         return list(sources.values())[:MAX_PAGES]
+
+    def _best(self, text: str, query: str) -> str:
+        """The parts of a page that answer the query best, in page order."""
+        step = PART_SIZE - PART_OVERLAP
+        parts = [text[start : start + PART_SIZE] for start in range(0, len(text), step)]
+        wanted = set(tokenize(query))
+        likely = sorted(range(len(parts)), key=lambda i: -len(wanted & set(tokenize(parts[i]))))
+        likely = likely[:MAX_RERANKED]
+        try:
+            # Taking turns between both orders found more marked answers in long contracts than
+            # either one alone. Shared words can prefer a table of contents to the text itself.
+            scores = dict(
+                zip(likely, self._reranker.score(query, [parts[i] for i in likely]), strict=True)
+            )
+            reranked = sorted(likely, key=lambda i: -scores[i])
+            pairs = zip(likely, reranked, strict=True)
+            likely = list(dict.fromkeys(i for pair in pairs for i in pair))
+        except Exception:
+            logger.warning("Reranker failed, choosing web text by shared words", exc_info=True)
+        return "\n[...]\n".join(parts[i] for i in sorted(likely[:PARTS_PER_PAGE]))
 
 
 def _clean(content: str, address: str) -> str:
@@ -58,13 +85,8 @@ def _clean(content: str, address: str) -> str:
     return re.sub(rf"^{header}", "", text).strip()
 
 
-def _source(address: str, text: str, query: str) -> dict[str, Any]:
-    """The parts of the page that share the most words with the query, in page order."""
-    title = next((line.strip("# ").strip() for line in text.splitlines() if line.strip("# ")), "")
-    parts = [text[start : start + PART_SIZE] for start in range(0, len(text), PART_SIZE)]
-    wanted = set(tokenize(query))
-    best = sorted(range(len(parts)), key=lambda i: -len(wanted & set(tokenize(parts[i]))))
-    chosen = "\n[...]\n".join(parts[i] for i in sorted(best[:PARTS_PER_PAGE]))
+def _source(address: str, text: str, chosen: str) -> dict[str, Any]:
+    title = next((line.strip("# ") for line in text.splitlines() if re.search(r"\w", line)), "")
     return {
         "parent_id": address,
         "document_id": "",

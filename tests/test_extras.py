@@ -9,7 +9,7 @@ from legalmind.ingestion.extract import extract
 
 PAGE = {
     "url": "https://law.example.gov/act",
-    "content": "L0: \nL1: URL:\nL2: https://law.example.gov/act\nL3: # Tenancy Act\n"
+    "content": "L0: \nL1: URL:\nL2: https://law.example.gov/act\nL3: ```\nL3: # Tenancy Act\n"
     + "L4: The deposit limit is two months of rent. "
     + "Other words follow here. " * 10,
 }
@@ -41,7 +41,7 @@ def test_web_answers_cite_the_page_that_was_opened(alice, ai):
     assert "which facts come from a web page" in ai.prompts()[-1]
     [source] = answer["citations"]
     assert source["url"] == PAGE["url"] and source["filename"] == "Tenancy Act (law.example.gov)"
-    assert source["text"].startswith("# Tenancy Act\nThe deposit limit")
+    assert source["text"].startswith("```\n# Tenancy Act\nThe deposit limit")
     assert answer["notes"] == ["Searched the web for: deposit limit for homes"]
     saved = alice.get(f"/conversations/{answer['conversation_id']}").json()
     assert saved[1]["citations"][0]["url"] == PAGE["url"]
@@ -103,3 +103,23 @@ def test_filters_that_match_nothing_do_not_search_everything(alice, bob, lease):
         assert alice.post("/search", {"query": "rent", **filters}).status_code == 404
         assert alice.post("/chat", {"question": "rent", **filters}).status_code == 404
     assert bob.post("/search", {"query": "rent", "file_types": ["pdf"]}).status_code == 404
+
+
+def test_web_text_is_chosen_by_meaning_and_survives_a_broken_reranker(settings):
+    from legalmind.websearch import WebSearch
+
+    contents = "Contents: security deposit limit home " + "x " * 700
+    page = contents + "y " * 5000 + "A tenant pays at most two months. " + "z " * 5000
+
+    class ByMeaning:
+        def score(self, query, texts):
+            return [float("two months" in text) for text in texts]
+
+    class Broken:
+        def score(self, query, texts):
+            raise RuntimeError
+
+    query = "security deposit limit for a home"
+    assert "two months" in WebSearch(settings, ByMeaning())._best(page, query)
+    assert "Contents" in WebSearch(settings, Broken())._best(page, query)
+    assert len(WebSearch(settings, ByMeaning())._best(page, query)) < 6 * 1200 + 100

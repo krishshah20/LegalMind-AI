@@ -57,14 +57,15 @@ class Services:
             settings,
             vision.describe if vision.available else None,
         )
+        reranker = reranker or CrossEncoderReranker(settings.reranker_model, settings.model_dir)
         self.retrieval = RetrievalPipeline(
             self.db,
             *build_retrievers(self.db, embedder, settings),
-            reranker or CrossEncoderReranker(settings.reranker_model, settings.model_dir),
+            reranker,
             settings,
         )
         self._toolbox = Toolbox(
-            self.library, self.retrieval, self.llm, WebSearch(settings), settings
+            self.library, self.retrieval, self.llm, WebSearch(settings, reranker), settings
         )
         self._checkpointer = checkpointer
         self._prepared = False
