@@ -46,4 +46,5 @@ def build_gateway(settings: Settings) -> LLMGateway:
         backoff_seconds=settings.llm_backoff_seconds,
         max_wait_seconds=settings.llm_max_wait_seconds,
         max_input_tokens=settings.llm_max_input_tokens,
+        english_labels={part.strip() for part in settings.llm_english_routes.split(",")},
     )

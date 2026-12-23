@@ -79,5 +79,6 @@ def instruction(language: Language) -> str:
         "that someone without legal training understands. Explain a legal term when it first "
         "appears. Keep file names as they are and write numbers with the digits 0 to 9. Use source "
         "markers such as [S2] only where they were asked for. A quote copied from a source stays in "
-        "the language of the source."
+        "the language of the source. Add no condition, reason, exception or example that the sources "
+        "do not state, and stop when the question is answered."
     )

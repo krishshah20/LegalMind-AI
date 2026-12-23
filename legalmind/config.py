@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     llm_routes: str = (
         "groq:openai/gpt-oss-120b,groq:openai/gpt-oss-20b,gemini:gemini-flash-lite-latest"
     )
+    # Tried last for Hindi and Gujarati. In tests, this model added conditions that were not in the text.
+    llm_english_routes: str = "groq:openai/gpt-oss-20b"
     # Shown in emails and on the API page. The web app has its own in web/src/brand.ts.
     app_name: str = "LegalMind AI"
     groq_api_key: SecretStr = SecretStr("")

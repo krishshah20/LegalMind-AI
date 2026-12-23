@@ -427,7 +427,7 @@ class LegalAgent:
         system = prompts.ANSWER + (prompts.WEB_ANSWER if web else "")
         pieces = []
         messages = ask(system, "\n\n".join(filter(None, parts)), style, language)
-        for piece in self._llm.stream(messages):
+        for piece in self._llm.stream(messages, english=language == "en"):
             pieces.append(piece)
             on_piece(piece)
         return "".join(pieces)

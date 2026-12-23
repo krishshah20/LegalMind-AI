@@ -41,3 +41,20 @@ def test_chosen_language_reaches_every_answer(alice, lease, ai, language):
 def test_unknown_language_is_refused(alice):
     assert alice.request("PATCH", "/auth/me", json={"language": "xx"}).status_code == 422
     assert alice.get("/auth/me").json()["language"] == "en"
+
+
+def test_weak_model_comes_last_except_for_english():
+    from legalmind.config import Settings
+    from legalmind.llm import build_gateway
+
+    settings = Settings(
+        _env_file=None,
+        groq_api_key="x",
+        gemini_api_key="x",
+        llm_routes="groq:big,groq:small,gemini:lite",
+        llm_english_routes="groq:small",
+    )
+    gateway = build_gateway(settings)
+    order = {english: [r.label for r in gateway._order(english)] for english in (True, False)}
+    assert order[True] == ["groq:big", "groq:small", "gemini:lite"]
+    assert order[False] == ["groq:big", "gemini:lite", "groq:small"]

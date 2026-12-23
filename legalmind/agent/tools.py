@@ -182,14 +182,16 @@ class Toolbox:
         style, language = (request.style, request.language) if whole else ("", "en")
         parts = [
             self._llm.complete(
-                ask(prompts.SUMMARY_NOTES, format_sources(batch), style, language)
+                ask(prompts.SUMMARY_NOTES, format_sources(batch), style, language),
+                english=request.language == "en",
             ).text
             for batch in batches
         ]
         while len(parts) > 1:
             parts = [
                 self._llm.complete(
-                    ask(prompts.SUMMARY_MERGE, "\n\n".join(group), request.style, request.language)
+                    ask(prompts.SUMMARY_MERGE, "\n\n".join(group), request.style, request.language),
+                    english=request.language == "en",
                 ).text
                 for group in self._groups(parts)
             ]
@@ -260,7 +262,8 @@ class Toolbox:
             ]
             blocks.append(f"Document: {part[0]['filename']}\n" + ("\n".join(lines) or "None"))
         user = f"Request: {request.query}\n\n" + "\n\n".join(blocks)
-        text = self._llm.complete(ask(prompts.COMPARE, user, request.style, request.language)).text
+        messages = ask(prompts.COMPARE, user, request.style, request.language)
+        text = self._llm.complete(messages, english=request.language == "en").text
         return ToolOutput(text=text, sources=sources, notes=notes)
 
     def analyse_contract(self, request: ToolRequest) -> ToolOutput:
@@ -350,7 +353,8 @@ class Toolbox:
     ) -> Iterator[tuple[list[tuple[int, dict[str, Any]]], M]]:
         for batch in self._batches(sources, notes, offset):
             user = f"Request: {request.query}\n\n{format_sources(batch)}"
-            yield batch, self._llm.structured(ask(prompt, user, language=request.language), schema)
+            messages = ask(prompt, user, language=request.language)
+            yield batch, self._llm.structured(messages, schema, english=request.language == "en")
 
     def _clauses(
         self,

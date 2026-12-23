@@ -9,7 +9,7 @@ import random
 import threading
 import time
 from collections import defaultdict
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Collection, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
@@ -78,6 +78,7 @@ class LLMGateway:
         backoff_seconds: float = 1,
         max_wait_seconds: float = 20,
         max_input_tokens: int = 100_000,
+        english_labels: Collection[str] = (),
         sleep: Callable[[float], None] = time.sleep,
         clock: Callable[[], float] = time.monotonic,
     ):
@@ -88,6 +89,7 @@ class LLMGateway:
         self._max_input_tokens = max_input_tokens
         self._sleep = sleep
         self._clock = clock
+        self._english_labels = english_labels
         self._lock = threading.Lock()
         self._usage: dict[str, ModelUsage] = defaultdict(ModelUsage)
         # Models known to be failing, so each request does not rediscover it.
@@ -96,7 +98,7 @@ class LLMGateway:
 
     # Public API
 
-    def complete(self, messages: list[Message]) -> LLMResult:
+    def complete(self, messages: list[Message], english: bool = True) -> LLMResult:
         """Return a text answer. An empty reply is asked for once more, then reported."""
 
         def check(text: str) -> str:
@@ -104,10 +106,10 @@ class LLMGateway:
                 raise LLMInvalidOutputError("The AI service returned an empty answer.")
             return text
 
-        result, _ = self._run(messages, None, check)
+        result, _ = self._run(messages, None, check, english)
         return result
 
-    def structured(self, messages: list[Message], schema: type[M]) -> M:
+    def structured(self, messages: list[Message], schema: type[M], english: bool = True) -> M:
         """Return a validated object. Invalid output gets one repair attempt."""
 
         def check(text: str) -> M:
@@ -118,7 +120,7 @@ class LLMGateway:
                     "The AI service returned an answer in the wrong format. Please try again."
                 ) from error
 
-        _, value = self._run(messages, strict_schema(schema), check)
+        _, value = self._run(messages, strict_schema(schema), check, english)
         return value
 
     def availability(self) -> dict[str, bool]:
@@ -135,11 +137,12 @@ class LLMGateway:
         with self._lock:
             return {label: ModelUsage(**vars(usage)) for label, usage in self._usage.items()}
 
-    def stream(self, messages: list[Message]) -> Iterator[str]:
+    def stream(self, messages: list[Message], english: bool = True) -> Iterator[str]:
         """Yield the answer in pieces. Models can only be switched before the first piece."""
         self._check_request(messages)
         last_error: LLMError | None = None
-        for index, route in enumerate(self._routes):
+        routes = self._order(english)
+        for index, route in enumerate(routes):
             paused = self._paused_error(route)
             if paused:
                 last_error = paused
@@ -169,7 +172,7 @@ class LLMGateway:
                     if not error.fallback:
                         raise
                     last_error = error
-                    self._leave(index, error)
+                    self._leave(routes, index, error)
                     break
                 seconds = time.perf_counter() - started
                 self._record_success(
@@ -195,15 +198,21 @@ class LLMGateway:
                 "This request is too large. Try a shorter document or a more specific question."
             )
 
-    def _leave(self, index: int, error: LLMError) -> None:
+    def _order(self, english: bool) -> list[Route]:
+        """For other languages, models that are only good in English come last."""
+        if english:
+            return self._routes
+        return sorted(self._routes, key=lambda route: route.label in self._english_labels)
+
+    def _leave(self, routes: list[Route], index: int, error: LLMError) -> None:
         """Move on from a failing model, and remember it when that saves later requests."""
-        self._pause(self._routes[index], error)
-        if index + 1 < len(self._routes):
+        self._pause(routes[index], error)
+        if index + 1 < len(routes):
             logger.warning(
                 "Switching to fallback model",
                 extra={
-                    "from": self._routes[index].label,
-                    "to": self._routes[index + 1].label,
+                    "from": routes[index].label,
+                    "to": routes[index + 1].label,
                     "reason": type(error).__name__,
                 },
             )
@@ -213,10 +222,12 @@ class LLMGateway:
         messages: list[Message],
         schema: dict[str, Any] | None,
         check: Callable[[str], T],
+        english: bool,
     ) -> tuple[LLMResult, T]:
         self._check_request(messages)
         last_error: LLMError | None = None
-        for index, route in enumerate(self._routes):
+        routes = self._order(english)
+        for index, route in enumerate(routes):
             paused = self._paused_error(route)
             if paused:
                 last_error = paused
@@ -227,7 +238,7 @@ class LLMGateway:
                 if not error.fallback:
                     raise
                 last_error = error
-                self._leave(index, error)
+                self._leave(routes, index, error)
         assert last_error is not None
         raise last_error
 
