@@ -19,17 +19,22 @@ def _connection(settings: Settings, name: str) -> tuple[str, str]:
     )
 
 
+def parse_route(settings: Settings, entry: str, setting: str) -> tuple[str, str, str, str]:
+    """Split `provider:model` and return the provider, model, key and URL."""
+    name, _, model = entry.partition(":")
+    if name not in PROVIDERS or not model:
+        raise ConfigurationError(
+            f"{setting} has an invalid entry '{entry}'. "
+            f"Use provider:model with one of: {', '.join(PROVIDERS)}."
+        )
+    return name, model, *_connection(settings, name)
+
+
 def build_gateway(settings: Settings) -> LLMGateway:
     providers: dict[str, Provider] = {}
     routes: list[Route] = []
     for entry in filter(None, (part.strip() for part in settings.llm_routes.split(","))):
-        name, _, model = entry.partition(":")
-        if name not in PROVIDERS or not model:
-            raise ConfigurationError(
-                f"LLM_ROUTES has an invalid entry '{entry}'. "
-                f"Use provider:model with one of: {', '.join(PROVIDERS)}."
-            )
-        key, url = _connection(settings, name)
+        name, model, key, url = parse_route(settings, entry, "LLM_ROUTES")
         if not key:
             continue
         if name not in providers:

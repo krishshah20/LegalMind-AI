@@ -23,6 +23,7 @@ from legalmind.retrieval.local_models import CrossEncoderReranker, FastEmbedder
 from legalmind.retrieval.models import Embedder, Reranker
 from legalmind.retrieval.pipeline import RetrievalPipeline
 from legalmind.retrieval.retrievers import build_retrievers
+from legalmind.speech import Speech
 
 logger = logging.getLogger(__name__)
 
@@ -43,6 +44,7 @@ class Services:
         self.settings = settings
         self.db = db if db is not None else connect(settings)
         self.llm = build_gateway(settings)
+        self.speech = Speech(settings)
         embedder = embedder or FastEmbedder(settings.embedding_model, settings.model_dir)
         self.accounts = Accounts(self.db, settings)
         self.library = Library(self.db, embedder, ocr or OcrEngine(), settings)

@@ -12,6 +12,7 @@
 | `legalmind/agent` | Plan, tools, approval, citations |
 | `legalmind/chat.py` | Conversations and history |
 | `legalmind/llm` | Model gateway and providers |
+| `legalmind/speech.py` | Voice questions, optional |
 | `legalmind/services.py` | Builds everything once and connects it |
 | `ui` | Streamlit client. It only calls the API |
 | `evaluation` | Retrieval benchmark |

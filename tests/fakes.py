@@ -71,6 +71,8 @@ class FakeAI:
         self.headers = {}
         self.models = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]
         self.break_stream = False
+        self.audio = []
+        self.transcript = " What is the rent? "
         fake = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -95,6 +97,12 @@ class FakeAI:
                 self.reply(200, {"object": "list", "data": rows})
 
             def do_POST(self):
+                if self.path.endswith("/audio/transcriptions"):
+                    fake.audio.append(self.rfile.read(int(self.headers["Content-Length"])))
+                    if fake.error:
+                        code = fake.error[1]
+                        return self.reply(fake.error[0], {"error": {"message": code, "code": code}})
+                    return self.reply(200, {"text": fake.transcript})
                 request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
                 fake.requests.append(request)
                 scripted = fake.script.pop(0) if fake.script else None

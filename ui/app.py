@@ -144,6 +144,27 @@ def decide(approved: bool) -> None:
         st.session_state.approval = None
 
 
+def ask_by_voice() -> str | None:
+    """Returns a question once the user has checked what was heard."""
+    with st.expander("Ask by voice"):
+        audio = st.audio_input("Record your question", label_visibility="collapsed")
+        if audio is None:
+            return None
+        if st.session_state.get("heard_id") != audio.file_id:
+            try:
+                files = {"file": ("question.wav", audio.getvalue())}
+                heard = api().call("POST", "/transcriptions", files=files)["text"]
+            except LoggedOut:
+                raise
+            except ApiError as error:
+                show_error(error)
+                return None
+            st.session_state.heard_id, st.session_state.heard = audio.file_id, heard
+        with st.form("voice", clear_on_submit=True):
+            text = st.text_area("Check the text, then send it", key="heard", max_chars=4000)
+            return text.strip() or None if st.form_submit_button("Send") else None
+
+
 def chat_page(ready: list[dict[str, Any]]) -> None:
     names = {document["id"]: document["filename"] for document in ready}
     chosen = st.multiselect(
@@ -167,13 +188,14 @@ def chat_page(ready: list[dict[str, Any]]) -> None:
         if no.button("Cancel"):
             decide(False)
             st.rerun()
+    spoken = ask_by_voice()
     question = st.chat_input(
         "Ask about your documents, or say: compare a.pdf and b.pdf",
         disabled=bool(st.session_state.approval),
         max_chars=4000,
     )
-    if question:
-        answer_question(question, chosen)
+    if question or spoken:
+        answer_question(question or spoken or "", chosen)
 
 
 # Library

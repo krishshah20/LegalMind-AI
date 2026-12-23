@@ -29,6 +29,10 @@ class Settings(BaseSettings):
     llm_max_wait_seconds: float = Field(default=20, ge=0)
     llm_max_input_tokens: int = Field(default=30_000, gt=0)
 
+    # Voice questions, optional. Empty turns them off.
+    speech_route: str = "groq:whisper-large-v3-turbo"
+    max_audio_mb: int = Field(default=10, gt=0)
+
     # Database
     mongodb_uri: SecretStr = SecretStr("")
     database_name: str = "legalmind"

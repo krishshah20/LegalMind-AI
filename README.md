@@ -79,12 +79,14 @@ This runs formatting, lint, type checks and all tests that need no credentials. 
 | Real AI provider and MongoDB Atlas | **Not tested yet** |
 | Answer quality | **Not measured yet** |
 | Docker | Images are built by CI. The full Compose setup is **not tested yet** |
-| Voice input, fine-tuning experiment | Not started |
+| Voice questions | Built, tested with stand-ins |
+| Fine-tuning experiment | Not started |
 
 ## Documents
 
 - [Architecture and decisions](docs/ARCHITECTURE.md)
 - [Evaluation report](docs/EVALUATION_REPORT.md)
 - [Deployment](docs/DEPLOYMENT.md)
+- [Interview guide](docs/INTERVIEW_GUIDE.md)
 
 LegalMind explains what documents say. It is not legal advice.

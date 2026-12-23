@@ -197,6 +197,12 @@ def decide(
     return s.ChatResponse(**services.chat.decide(user.id, approval_id, body.approved))
 
 
+@chat.post("/transcriptions", dependencies=[AiLimit])
+def transcribe(file: UploadFile, services: ServicesDep, user: UserDep) -> s.TranscriptionResponse:
+    """Turn a spoken question into text. It is returned for checking, not answered."""
+    return s.TranscriptionResponse(text=services.speech.transcribe(file.file.read()))
+
+
 @chat.get("/conversations")
 def list_conversations(services: ServicesDep, user: UserDep) -> list[s.ConversationResponse]:
     return [

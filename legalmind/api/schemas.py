@@ -124,6 +124,10 @@ class ExtractionRequest(DocumentRequest):
     query: Text
 
 
+class TranscriptionResponse(BaseModel):
+    text: str
+
+
 class SearchRequest(Body):
     query: Text
     document_ids: Ids = []

@@ -61,6 +61,14 @@ class OpenAICompatibleProvider:
         except openai.OpenAIError as error:
             raise self._translate(error, model) from error
 
+    def transcribe(self, model: str, filename: str, audio: bytes) -> str:
+        try:
+            return self._client.audio.transcriptions.create(
+                model=model, file=(filename, audio)
+            ).text
+        except openai.OpenAIError as error:
+            raise self._translate(error, model) from error
+
     def list_models(self) -> set[str]:
         try:
             # Gemini prefixes its IDs with "models/".
