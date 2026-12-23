@@ -67,7 +67,7 @@ python check.py
 
 This runs formatting, lint, type checks and all tests that need no credentials. The AI provider is a local HTTP server, MongoDB is `mongomock`, and the embedding, reranking and OCR models are small stand-ins.
 
-`pytest -m models` tests the real embedding, reranking and OCR models. `python -m evaluation.retrieval_benchmark` compares the search pipelines on real contracts.
+`pytest -m live` runs the whole journey on your real AI provider and database, and removes its data afterwards. `pytest -m models` tests the real embedding, reranking and OCR models. `python -m evaluation.retrieval_benchmark` compares the search pipelines on real contracts.
 
 ## Status
 
