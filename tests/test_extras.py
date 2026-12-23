@@ -38,6 +38,7 @@ def test_web_answers_cite_the_page_that_was_opened(alice, ai):
     answer = alice.post("/chat", {"question": "What is the limit?", "web": True}).json()
     assert "web_search:" in ai.prompts("Plan")[0]
     assert answer["content"] == "Two months of rent [S1]. More ."
+    assert "which facts come from a web page" in ai.prompts()[-1]
     [source] = answer["citations"]
     assert source["url"] == PAGE["url"] and source["filename"] == "Tenancy Act (law.example.gov)"
     assert source["text"].startswith("# Tenancy Act\nThe deposit limit")

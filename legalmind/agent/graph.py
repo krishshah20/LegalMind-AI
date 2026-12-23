@@ -384,8 +384,10 @@ class LegalAgent:
                         seen.add(group[rank][1]["parent_id"])
                         chosen.append(group[rank])
         parts = [f"Question: {question}", *finished, format_sources(chosen)]
+        web = any(source.get("url") for _, source in chosen)
+        system = prompts.ANSWER + (prompts.WEB_ANSWER if web else "")
         pieces = []
-        for piece in self._llm.stream(ask(prompts.ANSWER, "\n\n".join(filter(None, parts)))):
+        for piece in self._llm.stream(ask(system, "\n\n".join(filter(None, parts)))):
             pieces.append(piece)
             on_piece(piece)
         return "".join(pieces)

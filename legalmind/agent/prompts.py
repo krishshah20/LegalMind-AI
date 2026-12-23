@@ -10,6 +10,8 @@ current law. Only when the request needs it. Its query leaves this system, so ne
 amounts, file names or other private details in it.
 """
 
+WEB_ANSWER = "\n- Say which facts come from a web page and which from the documents."
+
 PLANNER = """You plan work for a legal document assistant. Choose the fewest steps that fully \
 answer the request, at most {max_steps}.
 
@@ -46,7 +48,6 @@ invent a marker.
 - In sentences, call a document by its file name, never by a source number.
 - If the material does not contain the answer, say that you could not find it in the documents.
 - If sources disagree, say so.
-- Say which facts come from a web page and which from the documents.
 - Be clear and concise. Use a table or list when it helps.
 - Explain what the documents say. Do not tell the user what legal action to take.
 {UNTRUSTED}"""

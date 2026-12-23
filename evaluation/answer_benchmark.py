@@ -2,6 +2,9 @@
 
     python -m evaluation.answer_benchmark --questions 20
 
+Every answer is saved at once. If a daily limit stops the run, continue it later with
+`--resume evaluation/runs/answers-….json`. Do not change the application in between.
+
 It uses about 6,000 tokens per question. The database is in memory. Writes raw results to
 evaluation/runs/ and the report to docs/ANSWER_REPORT.md.
 """
@@ -36,6 +39,7 @@ from legalmind.services import Services
 T = TypeVar("T")
 USER = "benchmark"
 ATTEMPTS = 5
+MAX_FAILURES_IN_A_ROW = 2  # then the daily limit is probably used up
 MAX_UNFINISHED = 0.1  # with more than this, the numbers would mislead
 TRIAL_SEED, SEED = 7, 8
 JUDGE = """You grade an assistant that answers questions about a contract. Judge only from the \
@@ -114,13 +118,27 @@ def grade(
 
 
 def run(
-    services: Services, judge: LLMGateway, chosen: list[tuple[Contract, Question]]
+    services: Services,
+    judge: LLMGateway,
+    chosen: list[tuple[Contract, Question]],
+    earlier: list[dict[str, Any]] | None = None,
+    save: Callable[[list[dict[str, Any]]], None] = lambda rows: None,
 ) -> list[dict[str, Any]]:
+    """`earlier` holds rows of a stopped run. Finished ones are kept, failed ones are repeated."""
+    finished = {(r["contract"], r["topic"]): r for r in earlier or [] if "error" not in r}
+    failures = 0
     for contract in {contract.name: contract for contract, _ in chosen}.values():
         add_contract(services, contract)
     rows = []
     for contract, question in chosen:
+        if known := finished.get((contract.name, question.topic)):
+            rows.append(known)
+            continue
         row: dict[str, Any] = {"contract": contract.name, "topic": question.topic}
+        if failures >= MAX_FAILURES_IN_A_ROW:
+            rows.append({**row, "error": "NotTried"})
+            save(rows)
+            continue
         gold = [contract.text[a:b] for a, b in question.spans]
         row["answerable"] = bool(gold)
         step = PlanStep(tool="legal_qa", query=question.text, documents=[], depends_on=[])
@@ -136,7 +154,9 @@ def run(
             cited = [citation["text"] for citation in citations]
             verdict = patiently(partial(grade, judge, question.text, gold, answer, cited))
         except LLMError as error:
+            failures += 1
             rows.append({**row, "error": type(error).__name__})
+            save(rows)
             print(f"{len(rows)}/{len(chosen)} failed: {type(error).__name__}", flush=True)
             continue
         row.update(
@@ -151,7 +171,9 @@ def run(
         )
         if not cited:  # the judge sometimes forgets that nothing was cited
             row["supported_claims"] = 0
+        failures = 0
         rows.append(row)
+        save(rows)
         print(f"{len(rows)}/{len(chosen)} answered", flush=True)
     return rows
 
@@ -220,6 +242,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--questions", type=int, default=20)
     parser.add_argument("--judge", default="groq:openai/gpt-oss-120b", help="provider:model")
+    parser.add_argument("--resume", type=Path, help="the results of a stopped run")
     arguments = parser.parse_args()
     settings = Settings(search_backend="local")
     services = Services(
@@ -227,13 +250,27 @@ def main() -> None:
     )
     services.prepare()
     judge = build_gateway(settings.model_copy(update={"llm_routes": arguments.judge}))
-    rows = run(services, judge, choose(load(25), arguments.questions))
-    Path("evaluation/runs").mkdir(parents=True, exist_ok=True)
-    name = f"answers-{datetime.now(UTC):%Y-%m-%dT%H%M%S}.json"
-    Path("evaluation/runs", name).write_text(json.dumps(rows, indent=1), "utf-8")
+    path = arguments.resume or Path(
+        "evaluation/runs", f"answers-{datetime.now(UTC):%Y-%m-%dT%H%M%S}.json"
+    )
+    earlier = json.loads(path.read_text("utf-8")) if arguments.resume else []
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    def save(rows: list[dict[str, Any]]) -> None:
+        kept = {(row["contract"], row["topic"]) for row in rows}
+        waiting = [row for row in earlier if (row["contract"], row["topic"]) not in kept]
+        part = path.with_suffix(".part")  # replaced in one step, so a crash loses nothing
+        part.write_text(json.dumps(rows + waiting, indent=1), "utf-8")
+        part.replace(path)
+
+    rows = run(services, judge, choose(load(25), arguments.questions), earlier, save)
+    save(rows)
     failed = [row["error"] for row in rows if "error" in row]
     if len(failed) > MAX_UNFINISHED * len(rows):
-        raise SystemExit(f"{len(failed)} of {len(rows)} failed ({failed[0]}). No report written.")
+        raise SystemExit(
+            f"{len(failed)} of {len(rows)} failed ({failed[0]}). "
+            f"No report written. Continue later with --resume {path.as_posix()}"
+        )
     text = report(rows, arguments.judge)
     Path("docs/ANSWER_REPORT.md").write_text(text, "utf-8", newline="\n")
     print(text)

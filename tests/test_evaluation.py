@@ -88,3 +88,38 @@ def test_answer_benchmark_waits_for_the_rate_limit(monkeypatch):
     assert answer_benchmark.patiently(call) == "answer" and waits == [65]
     with pytest.raises(LLMRateLimitError):
         answer_benchmark.patiently(call)
+
+
+def test_answer_benchmark_stops_at_a_daily_limit_and_resumes(services, ai, monkeypatch):
+    from evaluation import answer_benchmark
+    from evaluation.dataset import Contract, Question
+
+    monkeypatch.setattr(answer_benchmark.time, "sleep", lambda seconds: None)
+    text = "1. Rent\nThe rent is 900 dollars. " + "Filler words here. " * 20
+    questions = [Question(f"Topic {n}", "What is the rent?", [(8, 33)]) for n in range(5)]
+    chosen = [(Contract("lease", text, questions, []), question) for question in questions]
+    ai.replies["Verdict"] = {
+        "says_present": True,
+        "correctness": "yes",
+        "claims": 1,
+        "supported_claims": 1,
+    }
+    saved = []
+
+    def save(rows):
+        saved.append([row.get("error") for row in rows])
+        if len(rows) == 1:
+            ai.error = (429, "rate_limit_exceeded")
+
+    first = answer_benchmark.run(services, services.llm, chosen, save=save)
+    limited = "LLMRateLimitError"
+    assert saved[-1] == [None, limited, limited, "NotTried", "NotTried"]
+
+    ai.error = None
+    services.db.documents.delete_many({})
+    services.db.parents.delete_many({})
+    services.db.chunks.delete_many({})
+    before = len(ai.prompts())
+    second = answer_benchmark.run(services, services.llm, chosen, first)
+    assert second[0] == first[0] and not any("error" in row for row in second)
+    assert len(ai.prompts()) - before == 4  # the finished answer was not asked again
