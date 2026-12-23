@@ -24,6 +24,8 @@ from legalmind.retrieval.models import Embedder, Reranker
 from legalmind.retrieval.pipeline import RetrievalPipeline
 from legalmind.retrieval.retrievers import build_retrievers
 from legalmind.speech import Speech
+from legalmind.vision import Vision
+from legalmind.websearch import WebSearch
 
 logger = logging.getLogger(__name__)
 
@@ -47,14 +49,23 @@ class Services:
         self.speech = Speech(settings)
         embedder = embedder or FastEmbedder(settings.embedding_model, settings.model_dir)
         self.accounts = Accounts(self.db, settings)
-        self.library = Library(self.db, embedder, ocr or OcrEngine(), settings)
+        vision = Vision(settings)
+        self.library = Library(
+            self.db,
+            embedder,
+            ocr or OcrEngine(),
+            settings,
+            vision.describe if vision.available else None,
+        )
         self.retrieval = RetrievalPipeline(
             self.db,
             *build_retrievers(self.db, embedder, settings),
             reranker or CrossEncoderReranker(settings.reranker_model, settings.model_dir),
             settings,
         )
-        self._toolbox = Toolbox(self.library, self.retrieval, self.llm, settings)
+        self._toolbox = Toolbox(
+            self.library, self.retrieval, self.llm, WebSearch(settings), settings
+        )
         self._checkpointer = checkpointer
         self._prepared = False
         self._lock = threading.Lock()

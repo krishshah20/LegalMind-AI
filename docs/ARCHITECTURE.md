@@ -13,6 +13,8 @@
 | `legalmind/chat.py` | Conversations and history |
 | `legalmind/llm` | Model gateway and providers |
 | `legalmind/speech.py` | Voice questions, optional |
+| `legalmind/vision.py` | Photo descriptions, optional |
+| `legalmind/websearch.py` | Web search, optional |
 | `legalmind/services.py` | Builds everything once and connects it |
 | `ui` | Streamlit client. It only calls the API |
 | `evaluation` | Retrieval and answer benchmarks |
@@ -41,7 +43,7 @@ flowchart TD
 The model decides **which** tools run. Code decides **how**: at most 5 steps, known tools only, documents the user owns only, and one corrected plan at most. A free-running tool loop was rejected because its cost cannot be predicted under tight rate limits.
 
 - A step can use documents that an earlier step found. A failed step does not stop steps that do not need it, and the reply says what is missing.
-- The planner sees file names, never document text, so text hidden in a contract cannot choose tools.
+- The planner sees file names and the conversation, never the documents themselves, so text hidden in a contract cannot choose tools.
 - Paused runs are stored in MongoDB and removed when they finish.
 
 ## Retrieval

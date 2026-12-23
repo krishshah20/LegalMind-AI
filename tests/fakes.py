@@ -72,6 +72,7 @@ class FakeAI:
         self.models = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]
         self.break_stream = False
         self.audio = []
+        self.web_pages = []  # what the browser tool opens
         self.transcript = " What is the rent? "
         fake = self
 
@@ -116,6 +117,15 @@ class FakeAI:
                 base = {"id": "1", "created": 0, "model": request["model"]}
                 if not request.get("stream"):
                     message = {"role": "assistant", "content": text}
+                    if any(t["type"] == "browser_search" for t in request.get("tools", [])):
+                        opened = {"results": fake.web_pages}
+                        message["executed_tools"] = [
+                            {
+                                "name": "browser.search",
+                                "search_results": {"results": [{"url": "x"}]},
+                            },
+                            {"name": "browser.open", "search_results": opened},
+                        ]
                     choice = {"index": 0, "finish_reason": "stop", "message": message}
                     return self.reply(
                         200,

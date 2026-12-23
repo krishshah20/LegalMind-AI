@@ -3,7 +3,8 @@
 import hashlib
 import logging
 import uuid
-from datetime import timedelta
+from collections.abc import Sequence
+from datetime import datetime, timedelta
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -13,7 +14,7 @@ from legalmind.config import Settings
 from legalmind.db import Db, as_utc, now
 from legalmind.errors import AppError, FileTooLargeError, NotFoundError
 from legalmind.ingestion.chunking import build_chunks
-from legalmind.ingestion.extract import Ocr, detect_type, extract
+from legalmind.ingestion.extract import Describe, Ocr, detect_type, extract
 from legalmind.retrieval.models import Embedder, Passage, SearchScope
 from legalmind.retrieval.retrievers import wait_for_atlas
 
@@ -33,11 +34,19 @@ def clean_filename(name: str) -> str:
 
 
 class Library:
-    def __init__(self, db: Db, embedder: Embedder, ocr: Ocr, settings: Settings):
+    def __init__(
+        self,
+        db: Db,
+        embedder: Embedder,
+        ocr: Ocr,
+        settings: Settings,
+        describe: Describe | None = None,
+    ):
         self._db = db
         self._embedder = embedder
         self._ocr = ocr
         self._settings = settings
+        self._describe = describe
 
     # Reading
 
@@ -50,6 +59,34 @@ class Library:
         if row is None:
             raise NotFoundError("This document was not found.")
         return self._with_stale_status(row)
+
+    def matching(
+        self,
+        user_id: str,
+        document_ids: list[str],
+        *,
+        file_types: Sequence[str] = (),
+        uploaded_after: datetime | None = None,
+        uploaded_before: datetime | None = None,
+    ) -> list[str]:
+        """Narrow a choice of documents by type and upload time. Empty still means all."""
+        dates = {
+            name: as_utc(value)
+            for name, value in (("$gte", uploaded_after), ("$lt", uploaded_before))
+            if value
+        }
+        if not file_types and not dates:
+            return document_ids
+        query: dict[str, Any] = {"user_id": user_id, "status": "ready"}
+        query["_id"] = {"$in": list(self.scope(user_id, document_ids).document_ids)}
+        if file_types:
+            query["file_type"] = {"$in": list(file_types)}
+        if dates:
+            query["created_at"] = dates
+        found = [row["_id"] for row in self._db.documents.find(query, {"_id": 1})]
+        if not found:  # an empty list would mean every document
+            raise NotFoundError("None of your documents match these filters.")
+        return found
 
     def scope(self, user_id: str, document_ids: list[str] | None = None) -> SearchScope:
         """Ready documents only. Asking for one the user does not own is an error."""
@@ -127,7 +164,7 @@ class Library:
         document = self.get(user_id, document_id)
         try:
             content = self._path(user_id, document_id).read_bytes()
-            extracted = extract(content, self._settings, self._ocr)
+            extracted = extract(content, self._settings, self._ocr, self._describe)
             count = self._store(
                 document,
                 build_chunks(

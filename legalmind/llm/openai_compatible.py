@@ -69,6 +69,42 @@ class OpenAICompatibleProvider:
         except openai.OpenAIError as error:
             raise self._translate(error, model) from error
 
+    def describe(self, model: str, prompt: str, jpeg: str) -> str:
+        """`jpeg` is the image in base64."""
+        parts: Any = [
+            {"type": "text", "text": prompt},
+            {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{jpeg}"}},
+        ]
+        try:
+            response = self._client.chat.completions.create(
+                model=model, messages=[{"role": "user", "content": parts}], temperature=0
+            )
+        except openai.OpenAIError as error:
+            raise self._translate(error, model) from error
+        return (response.choices[0].message.content or "") if response.choices else ""
+
+    def browse(self, model: str, question: str) -> list[dict[str, str]]:
+        """Groq only: the pages its browser tool opened, with `url` and `content`."""
+        tools: Any = [{"type": "browser_search"}]
+        try:
+            response = self._client.chat.completions.create(
+                model=model,
+                messages=[{"role": "user", "content": question}],
+                tools=tools,
+                tool_choice="required",
+                reasoning_effort="low",
+                max_completion_tokens=1500,
+            )
+        except openai.OpenAIError as error:
+            raise self._translate(error, model) from error
+        calls = response.model_dump()["choices"][0]["message"].get("executed_tools") or []
+        return [
+            {"url": page.get("url") or "", "content": page.get("content") or ""}
+            for call in calls
+            if call.get("name") == "browser.open"
+            for page in (call.get("search_results") or {}).get("results") or []
+        ]
+
     def list_models(self) -> set[str]:
         try:
             # Gemini prefixes its IDs with "models/".

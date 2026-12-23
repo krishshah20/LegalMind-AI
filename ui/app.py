@@ -1,5 +1,6 @@
 """The web interface. It holds no business logic and only calls the API."""
 
+import json
 import os
 import re
 import sys
@@ -7,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 import streamlit as st
+import streamlit.components.v1 as components
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from ui.client import ApiClient, ApiError, LoggedOut  # noqa: E402
@@ -23,6 +25,9 @@ MODES = {
 }
 
 
+KINDS = {"PDF": "pdf", "Word": "docx", "Image": "image", "Text": "text"}
+
+
 def api() -> ApiClient:
     if "api" not in st.session_state:
         st.session_state.api = ApiClient(API_URL)
@@ -32,6 +37,34 @@ def api() -> ApiClient:
 def safe(text: str) -> str:
     """Model text as Markdown, without images (they can leak data) or accidental formulas."""
     return re.sub(r"!\s*\[", "[", text).replace("$", "\\$")
+
+
+def read_aloud(text: str) -> None:
+    """The browser's own voice reads the answer, so no text is sent to another service."""
+    plain = re.sub(r"\[S\d+\]|https?://\S+|[*#`>|]|-{3,}", " ", text)
+    # "<" is escaped, so the text can never close the script.
+    spoken = json.dumps(re.sub(r"\s+", " ", plain).strip()).replace("<", "\\u003c")
+    components.html(
+        f"""<button id="b" style="font:14px sans-serif;padding:4px 10px;border-radius:8px;
+        border:1px solid #8888;background:transparent;color:#888;cursor:pointer">Read aloud</button>
+        <script>
+        const button = document.getElementById("b"), voice = window.speechSynthesis;
+        const reset = () => button.textContent = "Read aloud";
+        button.onclick = () => {{
+          if (voice.speaking) {{ voice.cancel(); reset(); return; }}
+          // Short parts, because some browsers stop in the middle of a long text.
+          const parts = {spoken}.split(/(?<=[.!?])\\s+/);
+          parts.forEach((part, i) => {{
+            const speech = new SpeechSynthesisUtterance(part);
+            if (i === parts.length - 1) speech.onend = reset;
+            voice.speak(speech);
+          }});
+          button.textContent = "Stop";
+        }};
+        window.addEventListener("pagehide", () => voice.cancel());
+        </script>""",
+        height=36,
+    )
 
 
 def pages(item: dict[str, Any]) -> str:
@@ -57,7 +90,13 @@ def show_details(answer: dict[str, Any]) -> None:
     if answer.get("citations"):
         with st.expander(f"Sources ({len(answer['citations'])})"):
             for source in answer["citations"]:
-                st.markdown(f"**{source['marker']}** · {safe(source['filename'])}, {pages(source)}")
+                if source.get("url"):
+                    st.markdown(f"**{source['marker']}** · Web page")
+                    st.link_button(source["filename"], source["url"])
+                else:
+                    st.markdown(
+                        f"**{source['marker']}** · {safe(source['filename'])}, {pages(source)}"
+                    )
                 st.text(source["text"])
 
 
@@ -105,9 +144,9 @@ def open_conversation(conversation_id: str | None) -> None:
     st.session_state.approval = None
 
 
-def answer_question(question: str, document_ids: list[str]) -> None:
+def answer_question(question: str, document_ids: list[str], web: bool) -> None:
     """Show the answer while it is written, then keep the checked version."""
-    body: dict[str, Any] = {"question": question, "document_ids": document_ids}
+    body: dict[str, Any] = {"question": question, "document_ids": document_ids, "web": web}
     if st.session_state.conversation:
         body["conversation_id"] = st.session_state.conversation
     with st.chat_message("user"):
@@ -174,11 +213,19 @@ def chat_page(ready: list[dict[str, Any]]) -> None:
         placeholder="All documents",
         key="chosen",
     )
+    web = st.toggle(
+        "Search the web too",
+        key="web",
+        help="For public information such as current law. Your documents are not sent, but the "
+        "search words are. They are shown under the answer.",
+    )
     if not ready:
         st.info("Add a document in the Library to start asking questions.")
-    for message in st.session_state.messages:
+    for number, message in enumerate(st.session_state.messages, 1):
         with st.chat_message(message["role"]):
             show_answer(message)
+            if message["role"] == "assistant" and number == len(st.session_state.messages):
+                read_aloud(message["content"])
     if st.session_state.approval:
         st.warning("This cannot be undone. Do you want to go ahead?")
         yes, no, _ = st.columns([2, 1, 3])
@@ -195,7 +242,7 @@ def chat_page(ready: list[dict[str, Any]]) -> None:
         max_chars=4000,
     )
     if question or spoken:
-        answer_question(question or spoken or "", chosen)
+        answer_question(question or spoken or "", chosen, web)
 
 
 # Library
@@ -304,10 +351,15 @@ def search_page() -> None:
     with st.form("search"):
         query = st.text_input("Search")
         mode = st.selectbox("Method", list(MODES))
+        types = st.multiselect("File types", list(KINDS), placeholder="All types")
+        after = st.date_input("Uploaded on or after", value=None)
         run = st.form_submit_button("Search", type="primary")
     if not run or not query.strip():
         return
-    body = {"query": query, "mode": MODES[mode], "top_k": 10}
+    body: dict[str, Any] = {"query": query, "mode": MODES[mode], "top_k": 10}
+    body["file_types"] = [KINDS[kind] for kind in types]
+    if after:
+        body["uploaded_after"] = f"{after}T00:00:00Z"
     result = api().call("POST", "/retrieval/diagnose", json=body)
     if result["skipped"]:
         st.warning(f"These stages failed and were skipped: {', '.join(result['skipped'])}")

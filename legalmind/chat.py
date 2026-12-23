@@ -63,12 +63,13 @@ class Chat:
         conversation_id: str | None,
         document_ids: list[str],
         emit: Emit = lambda event: None,
+        web: bool = False,
     ) -> dict[str, Any]:
         history = self._history(user_id, conversation_id) if conversation_id else []
         run_id = uuid.uuid4().hex
         with record_calls() as calls:
             state, pending = self._agent.start(
-                run_id, user_id, question, history, document_ids, emit
+                run_id, user_id, question, history, document_ids, emit, web
             )
         if conversation_id is None:
             conversation_id = uuid.uuid4().hex

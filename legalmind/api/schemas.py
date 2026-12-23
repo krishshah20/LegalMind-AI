@@ -6,6 +6,7 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints
 
 from legalmind.config import RetrievalMode
+from legalmind.ingestion.extract import FileType
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)]
 Id = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{32}$")]
@@ -68,12 +69,20 @@ class Citation(BaseModel):
     page_start: int
     page_end: int
     text: str
+    url: str | None = None  # set for web pages, which have no document or pages
 
 
-class ChatRequest(Body):
+class Filters(Body):
+    document_ids: Ids = []
+    file_types: Annotated[list[FileType], Field(max_length=4)] = []
+    uploaded_after: datetime | None = None
+    uploaded_before: datetime | None = None
+
+
+class ChatRequest(Filters):
     question: Text
     conversation_id: Id | None = None
-    document_ids: Ids = []
+    web: bool = Field(default=False, description="Allow a web search for this question.")
 
 
 class ApprovalRequest(Body):
@@ -128,9 +137,8 @@ class TranscriptionResponse(BaseModel):
     text: str
 
 
-class SearchRequest(Body):
+class SearchRequest(Filters):
     query: Text
-    document_ids: Ids = []
 
 
 class ToolResponse(BaseModel):

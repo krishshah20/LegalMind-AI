@@ -25,6 +25,7 @@ from legalmind.llm.base import Message
 from legalmind.llm.gateway import LLMGateway, estimate_tokens
 from legalmind.retrieval.models import Passage
 from legalmind.retrieval.pipeline import RetrievalPipeline
+from legalmind.websearch import WebSearch
 
 logger = logging.getLogger(__name__)
 
@@ -50,9 +51,8 @@ def format_sources(numbered: Sequence[tuple[int, dict[str, Any]]]) -> str:
     for number, source in numbered:
         text = re.sub(r"<(/?source)", r"&lt;\1", source["text"], flags=re.IGNORECASE)
         name = source["filename"].replace('"', "'")
-        blocks.append(
-            f'<source id="S{number}" file="{name}" pages="{pages(source)}">\n{text}\n</source>'
-        )
+        place = 'type="web page"' if source.get("url") else f'pages="{pages(source)}"'
+        blocks.append(f'<source id="S{number}" file="{name}" {place}>\n{text}\n</source>')
     return "\n\n".join(blocks)
 
 
@@ -87,16 +87,23 @@ def _cell(text: str) -> str:
 
 class Toolbox:
     def __init__(
-        self, library: Library, retrieval: RetrievalPipeline, llm: LLMGateway, settings: Settings
+        self,
+        library: Library,
+        retrieval: RetrievalPipeline,
+        llm: LLMGateway,
+        web: WebSearch,
+        settings: Settings,
     ):
         self._library = library
         self._retrieval = retrieval
         self._llm = llm
+        self.web = web
         self._settings = settings
         self._tools: dict[ToolName, Callable[[ToolRequest], ToolOutput]] = {
             "legal_qa": self.legal_qa,
             "cross_document_search": self.cross_document_search,
             "legal_research": self.legal_research,
+            "web_search": self.web_search,
             "summarise": self.summarise,
             "compare": self.compare,
             "extract": self.extract,
@@ -148,6 +155,12 @@ class Toolbox:
                 if rank < len(passages):
                     unique.setdefault(passages[rank].parent_id, passages[rank])
         return ToolOutput(sources=[as_source(passage) for passage in unique.values()])
+
+    def web_search(self, request: ToolRequest) -> ToolOutput:
+        """Never sees the documents. The query is shown, so the user knows what was sent out."""
+        return ToolOutput(
+            sources=self.web.search(request.query), notes=[f"Searched the web for: {request.query}"]
+        )
 
     # Whole-document tools
 

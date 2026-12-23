@@ -37,6 +37,7 @@ PROGRESS = {
     "legal_qa": "Searching your documents",
     "cross_document_search": "Searching across your documents",
     "legal_research": "Researching several angles",
+    "web_search": "Searching the web",
     "summarise": "Reading and summarising",
     "compare": "Comparing clause by clause",
     "extract": "Extracting facts",
@@ -53,6 +54,7 @@ class AgentState(TypedDict, total=False):
     # Plain data only, because a paused run is stored in the database.
     user_id: str  # from the access token, never from the model
     question: str
+    web: bool  # the user allowed web search for this question
     history: list[Message]
     documents: list[dict[str, str]]  # label, id and name
     plan: dict[str, Any]
@@ -109,6 +111,7 @@ class LegalAgent:
         history: list[Message],
         document_ids: list[str],
         emit: Emit,
+        web: bool = False,
     ) -> tuple[AgentState, str | None]:
         """Returns the final state, or the state so far and what needs approval."""
         ids = self._library.scope(user_id, document_ids).document_ids
@@ -116,6 +119,7 @@ class LegalAgent:
         state: AgentState = {
             "user_id": user_id,
             "question": question,
+            "web": web and self._toolbox.web.available,
             "history": history,
             "documents": [
                 {"label": f"D{n}", "id": document_id, "name": names.get(document_id, "")}
@@ -177,7 +181,9 @@ class LegalAgent:
         if state["problems"]:
             request += "\n\nYour last plan was rejected:\n- " + "\n- ".join(state["problems"])
         system = prompts.PLANNER.format(
-            max_steps=self._settings.max_plan_steps, documents=documents
+            max_steps=self._settings.max_plan_steps,
+            documents=documents,
+            web_tool=prompts.WEB_TOOL if state["web"] else "",
         )
         plan = self._llm.structured(
             [
@@ -204,6 +210,8 @@ class LegalAgent:
                 problems.append(f"Step {number} uses unknown documents: {', '.join(unknown)}.")
             if any(not 1 <= earlier < number for earlier in step.depends_on):
                 problems.append(f"Step {number} may only depend on earlier steps.")
+            if step.tool == "web_search" and not state["web"]:
+                problems.append(f"Step {number}: web_search is not available.")
             if step.tool == "compare" and not step.depends_on:
                 count = len(set(step.documents)) or len(labels)
                 if count != 2:
@@ -289,6 +297,7 @@ class LegalAgent:
             source["document_id"]
             for item in earlier
             for source in state["sources"][item["first_source"] - 1 : item["last_source"]]
+            if source["document_id"]  # web pages are not documents
         ]
         if earlier and not found:
             raise NotFoundError("The earlier search found no matching document.")
@@ -424,6 +433,7 @@ def check_citations(text: str, sources: list[dict[str, Any]]) -> tuple[str, list
                 key: sources[number - 1][key]
                 for key in ("document_id", "filename", "page_start", "page_end", "text")
             },
+            "url": sources[number - 1].get("url"),
         }
         for number in numbers
     ]

@@ -34,7 +34,7 @@ def plan(prompt: str) -> dict:
     return {"standalone_question": question, "reply": "", "steps": [step]}
 
 
-def main() -> None:
+def main(port: int = 8000) -> None:
     ai = FakeAI()
     ai.replies = {
         "Plan": plan,
@@ -57,7 +57,7 @@ def main() -> None:
             db=mongomock.MongoClient(tz_aware=True)["demo"],
             checkpointer=InMemorySaver(),
         )
-        uvicorn.run(create_app(services=services), host="127.0.0.1", port=8000, access_log=False)
+        uvicorn.run(create_app(services=services), host="127.0.0.1", port=port, access_log=False)
 
 
 if __name__ == "__main__":

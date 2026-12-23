@@ -33,6 +33,11 @@ class Settings(BaseSettings):
 
     # Voice questions, optional. Empty turns them off.
     speech_route: str = "groq:whisper-large-v3-turbo"
+    # Describes photos with little text, optional. Empty turns it off.
+    vision_route: str = "gemini:gemini-flash-lite-latest"
+    vision_max_text: int = Field(default=200, ge=0)  # more recognised text than this needs no help
+    # Web search, optional. It needs a Groq gpt-oss model, and each chat must allow it.
+    web_search_route: str = "groq:openai/gpt-oss-20b"
     max_audio_mb: int = Field(default=10, gt=0)
 
     # Database

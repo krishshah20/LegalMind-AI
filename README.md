@@ -6,9 +6,10 @@ An agent that reads legal documents, compares contracts and cites the page behin
 
 ## What it does
 
-- **Reads** PDF, scanned PDF, images, DOCX and TXT. Pages without text go through OCR.
+- **Reads** PDF, scanned PDF, images, DOCX and TXT. Pages without text go through OCR, and photos with little text can be described by a vision model.
 - **Searches** with vectors and BM25 together, merges both with Reciprocal Rank Fusion, then reranks with a cross-encoder.
-- **Plans** each request with LangGraph: questions, research, summaries, comparisons, extraction, clauses, risks and full contract reviews, chained when needed.
+- **Plans** each request with LangGraph: questions, research, summaries, comparisons, extraction, clauses, risks and full contract reviews, chained when needed. A chat can also search the web, if you turn it on.
+- **Listens and speaks.** Ask by voice, and have answers read aloud by your browser.
 - **Checks itself.** Citations that point nowhere are removed. Extracted items whose quote is not in the document are dropped.
 - **Asks first.** Deleting a document pauses the agent until you approve.
 - **Keeps users apart.** Every query is limited to the logged-in user's documents.
@@ -80,12 +81,18 @@ This runs formatting, lint, type checks and all tests that need no credentials. 
 | Real AI provider | All 6 live tests pass with Groq and Atlas: questions with follow-ups, missing information, comparison, summary, extraction, search across documents, account separation and approved deletion |
 | Answer quality | Benchmark written and tested with a stand-in AI. **Not measured yet**, it needs an AI key: `python -m evaluation.answer_benchmark` |
 | Docker | Images are built by CI. The full Compose setup is **not tested yet** |
-| Voice questions | Built, tested with stand-ins |
+| Voice questions | A computer-spoken question was transcribed correctly by the real service. Not tried with a microphone |
+| Web search | Tried live: a legal question was answered with a link to the page. Finding the best page is not measured |
+| Photo descriptions | Tried live on a simple drawing, not on real photos |
+| Reading answers aloud | The button is built. The sound still needs a check by ear |
 | Fine-tuning experiment | Done with LoRA on a 4 GB GPU: 87.7% against 44.4% for the original model, but a simple classifier reaches 86.6%. See the [report](docs/FINETUNING_REPORT.md). The application does not use it |
 
 ## Documents
 
 - [Architecture and decisions](docs/ARCHITECTURE.md)
+- [API](docs/API_DOCUMENTATION.md)
+- [From file to answer](docs/RAG_PIPELINE.md)
+- [How the agent works](docs/AGENT_WORKFLOW.md)
 - [Evaluation report](docs/EVALUATION_REPORT.md)
 - [Fine-tuning report](docs/FINETUNING_REPORT.md)
 - [Deployment](docs/DEPLOYMENT.md)

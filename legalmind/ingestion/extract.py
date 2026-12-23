@@ -14,12 +14,13 @@ from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
 from legalmind.config import Settings
-from legalmind.errors import DocumentError
+from legalmind.errors import AppError, DocumentError
 
 logger = logging.getLogger(__name__)
 
 FileType = Literal["pdf", "docx", "image", "text"]
 Ocr = Callable[[Image.Image], str]
+Describe = Callable[[Image.Image], str]
 
 MAX_UNPACKED_BYTES = 200 * 1024 * 1024
 MAX_IMAGE_PIXELS = 50_000_000
@@ -63,12 +64,14 @@ def detect_type(content: bytes) -> FileType:
     raise DocumentError("This file type is not supported. Use PDF, DOCX, TXT or an image.")
 
 
-def extract(content: bytes, settings: Settings, ocr: Ocr) -> Extracted:
+def extract(
+    content: bytes, settings: Settings, ocr: Ocr, describe: Describe | None = None
+) -> Extracted:
     file_type = detect_type(content)
     readers: dict[FileType, Callable[[], tuple[list[Page], list[str]]]] = {
         "pdf": lambda: _read_pdf(content, settings, ocr),
         "docx": lambda: ([Page(1, _read_docx(content))], []),
-        "image": lambda: ([Page(1, ocr(_open_image(content)), ocr=True)], []),
+        "image": lambda: _read_image(content, settings, ocr, describe),
         "text": lambda: ([Page(1, _decode(content) or "")], []),
     }
     raw, warnings = readers[file_type]()
@@ -102,6 +105,23 @@ def _decode(content: bytes) -> str | None:
         text = content.decode("cp1252", errors="replace")
         control = sum(ord(c) < 32 and c not in "\n\r\t\f" for c in text)
         return text if control + text.count("\ufffd") < len(text) * 0.01 else None
+
+
+def _read_image(
+    content: bytes, settings: Settings, ocr: Ocr, describe: Describe | None
+) -> tuple[list[Page], list[str]]:
+    image = _open_image(content)
+    text, warnings = ocr(image), []
+    if describe and len(text.strip()) <= settings.vision_max_text:
+        try:
+            description = describe(image).strip()
+        except AppError as error:
+            warnings.append(f"The photo could not be described: {error}")
+        else:
+            if description:
+                note = "Description of the photo, written by an AI model and possibly wrong:"
+                text = f"{text.strip()}\n\n{note}\n{description}".strip()
+    return [Page(1, text, ocr=True)], warnings
 
 
 def _open_image(content: bytes) -> Image.Image:

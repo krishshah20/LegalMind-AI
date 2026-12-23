@@ -139,6 +139,16 @@ def delete_document(document_id: s.Id, services: ServicesDep, user: UserDep) -> 
     services.library.delete(user.id, document_id)
 
 
+def _chosen(services: Services, user: User, body: s.Filters) -> list[str]:
+    return services.library.matching(
+        user.id,
+        body.document_ids,
+        file_types=body.file_types,
+        uploaded_after=body.uploaded_after,
+        uploaded_before=body.uploaded_before,
+    )
+
+
 # Chat
 
 chat = APIRouter(tags=["Chat"])
@@ -175,16 +185,18 @@ def _stream(work: Callable[[Callable[[dict[str, Any]], None]], dict[str, Any]]) 
 
 @chat.post("/chat", dependencies=[AiLimit])
 def ask(body: s.ChatRequest, services: ServicesDep, user: UserDep) -> s.ChatResponse:
-    result = services.chat.ask(user.id, body.question, body.conversation_id, body.document_ids)
+    ids = _chosen(services, user, body)
+    result = services.chat.ask(user.id, body.question, body.conversation_id, ids, web=body.web)
     return s.ChatResponse(**result)
 
 
 @chat.post("/chat/stream", dependencies=[AiLimit])
 def ask_stream(body: s.ChatRequest, services: ServicesDep, user: UserDep) -> Response:
     """Server-Sent Events: `status`, `token`, then `done` with the full answer, or `error`."""
+    ids = _chosen(services, user, body)
     return _stream(
         lambda emit: services.chat.ask(
-            user.id, body.question, body.conversation_id, body.document_ids, emit
+            user.id, body.question, body.conversation_id, ids, emit, body.web
         )
     )
 
@@ -240,7 +252,7 @@ def _run_tool(
 
 @tools.post("/questions")
 def question(body: s.SearchRequest, services: ServicesDep, user: UserDep) -> s.ToolResponse:
-    return _run_tool(services, user, "legal_qa", body.query, body.document_ids)
+    return _run_tool(services, user, "legal_qa", body.query, _chosen(services, user, body))
 
 
 @tools.post("/summaries")
@@ -265,7 +277,9 @@ def review(body: s.DocumentRequest, services: ServicesDep, user: UserDep) -> s.T
 
 @tools.post("/search")
 def search(body: s.SearchRequest, services: ServicesDep, user: UserDep) -> s.ToolResponse:
-    return _run_tool(services, user, "cross_document_search", body.query, body.document_ids)
+    return _run_tool(
+        services, user, "cross_document_search", body.query, _chosen(services, user, body)
+    )
 
 
 # Uses no model quota, so it has only the general limit.
@@ -277,7 +291,7 @@ def diagnose(
     body: s.DiagnosticsRequest, services: ServicesDep, user: UserDep
 ) -> s.DiagnosticsResponse:
     """What each retrieval stage found, and how long it took."""
-    scope = services.library.scope(user.id, body.document_ids)
+    scope = services.library.scope(user.id, _chosen(services, user, body))
     result = services.retrieval.retrieve(body.query, scope, body.top_k, body.mode)
     limit = body.top_k or services.settings.top_k
     return s.DiagnosticsResponse(
