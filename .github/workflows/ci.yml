@@ -23,19 +23,37 @@ jobs:
       # No secrets: live tests are excluded, and paid services are replaced by local fakes.
       - run: python check.py
 
-  images:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: pip install -r requirements-dev.txt
+      - run: npm --prefix web ci
+      - run: npm --prefix web run build
+      # The runner has Chrome installed. Every flow and page, against the real API.
+      - run: python -m pytest -m browser
+        env:
+          BROWSER: chrome
+
+  image:
     needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    strategy:
-      matrix:
-        target: [api, ui]
     steps:
       - uses: actions/checkout@v4
-      - run: docker build --target ${{ matrix.target }} --tag legalmind-${{ matrix.target }} .
-      - if: matrix.target == 'api'
-        name: The image starts its own code
-        run: docker run --rm legalmind-api python -c "import legalmind.api.app, rapidocr_onnxruntime"
-      - if: matrix.target == 'api'
-        name: The search models work without a network
-        run: docker run --rm --network none legalmind-api python -m legalmind download
+      - run: docker build --tag legalmind .
+      - name: The image starts its own code and has the web app
+        run: docker run --rm legalmind python -c "import legalmind.api.app, rapidocr_onnxruntime; from legalmind.api.web import DIST; assert (DIST / 'index.html').is_file()"
+      - name: The search models work without a network
+        run: docker run --rm --network none legalmind python -m legalmind download

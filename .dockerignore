@@ -1,7 +1,7 @@
 *
 !requirements.txt
-!requirements-ui.txt
 !legalmind
-!ui
-!.streamlit
+!web
+web/node_modules
+web/dist
 **/__pycache__

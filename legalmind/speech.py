@@ -25,6 +25,11 @@ class Speech:
     def __init__(self, settings: Settings):
         self._settings = settings
 
+    @property
+    def available(self) -> bool:
+        route = self._settings.speech_route
+        return bool(route and parse_route(self._settings, route, "SPEECH_ROUTE")[2])
+
     def transcribe(self, audio: bytes) -> str:
         limit = self._settings.max_audio_mb
         if len(audio) > limit * 1024 * 1024:

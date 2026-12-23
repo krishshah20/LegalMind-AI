@@ -43,6 +43,12 @@ Answers use only the sources given. Markers are checked, quotes are compared wit
 **Why plan first and not let the model loop over tools?**
 A loop can spend an unpredictable number of tokens, and free AI plans have tight limits. A plan can be checked, limited and shown before it runs.
 
+**How does the browser stay logged in safely?**
+The long-lived token is in an `HttpOnly`, `SameSite=Strict` cookie, so page scripts cannot read it and other sites cannot send it. The page holds a 15-minute token in memory. A content policy allows scripts from this address only.
+
+**How does a role change the answers?**
+It adds one instruction on how to write, such as explaining terms for a student. Search, sources and citation checks do not change.
+
 **What leaves the system during a web search?**
 Only the search words from the plan, and only when the user turned it on. Document text is never passed to that tool. The planner is told to keep private details out, but a model can ignore an instruction, so the exact words are shown under the answer.
 
@@ -50,7 +56,7 @@ Only the search words from the plan, and only when the user turned it on. Docume
 The planner sees file names and the conversation, not the documents, so text in a contract cannot directly choose tools. An earlier answer could still quote it. Source text is marked as untrusted. Deletion needs a click. Images in answers are removed, because an image address can leak data.
 
 **How is one user's data kept from another?**
-Every search needs a scope that includes the user from the login token. Someone else's document returns "not found". Tests try 13 routes as a second user, and each one refuses.
+Every search needs a scope that includes the user from the login token. Someone else's document returns "not found". Tests try 14 routes as a second user, and each one refuses.
 
 **What happens when the AI provider fails?**
 Short failures are retried with growing waits. Then the next model is used, and the reply names it. It never switches because an answer looks poor, since that would hide a quality problem.

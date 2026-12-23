@@ -55,6 +55,7 @@ class AgentState(TypedDict, total=False):
     user_id: str  # from the access token, never from the model
     question: str
     web: bool  # the user allowed web search for this question
+    style: str  # how to write for this reader
     history: list[Message]
     documents: list[dict[str, str]]  # label, id and name
     plan: dict[str, Any]
@@ -112,6 +113,7 @@ class LegalAgent:
         document_ids: list[str],
         emit: Emit,
         web: bool = False,
+        style: str = "",
     ) -> tuple[AgentState, str | None]:
         """Returns the final state, or the state so far and what needs approval."""
         ids = self._library.scope(user_id, document_ids).document_ids
@@ -120,6 +122,7 @@ class LegalAgent:
             "user_id": user_id,
             "question": question,
             "web": web and self._toolbox.web.available,
+            "style": style,
             "history": history,
             "documents": [
                 {"label": f"D{n}", "id": document_id, "name": names.get(document_id, "")}
@@ -141,13 +144,17 @@ class LegalAgent:
         self._checkpointer.delete_thread(run_id)
 
     def run_tool(
-        self, user_id: str, step: PlanStep, document_ids: list[str]
+        self, user_id: str, step: PlanStep, document_ids: list[str], style: str = ""
     ) -> tuple[str, list[dict[str, Any]], list[str]]:
         """Run one tool directly, without planning."""
-        output = self._toolbox.run(step.tool, ToolRequest(user_id, step.query, document_ids))
+        output = self._toolbox.run(step.tool, ToolRequest(user_id, step.query, document_ids, style))
         text = output.text
         if not text:
-            text = self._write(step.query, [], output.sources) if output.sources else NOT_FOUND
+            text = (
+                self._write(step.query, [], output.sources, style=style)
+                if output.sources
+                else NOT_FOUND
+            )
         text, citations = check_citations(text, output.sources)
         return text, citations, output.notes
 
@@ -272,7 +279,10 @@ class LegalAgent:
             return {"results": [*state["results"], result]}
         try:
             request = ToolRequest(
-                state["user_id"], step.query, self._documents_for(step, state, earlier)
+                state["user_id"],
+                step.query,
+                self._documents_for(step, state, earlier),
+                state.get("style", ""),
             )
             output = self._attempt(step, request)
         except (AppError, PyMongoError) as error:
@@ -370,6 +380,7 @@ class LegalAgent:
             done,
             state["sources"],
             lambda piece: writer({"type": "token", "text": piece}),
+            state.get("style", ""),
         )
         return {"answer": text, "notes": notes}
 
@@ -379,6 +390,7 @@ class LegalAgent:
         results: list[dict[str, Any]],
         sources: list[dict[str, Any]],
         on_piece: Callable[[str], None] = lambda piece: None,
+        style: str = "",
     ) -> str:
         finished = [f"Result of {r['tool']}:\n{r['text']}" for r in results if r["text"]]
         # Whole-document tools have used their sources already, so only search results are sent.
@@ -401,7 +413,7 @@ class LegalAgent:
         web = any(source.get("url") for _, source in chosen)
         system = prompts.ANSWER + (prompts.WEB_ANSWER if web else "")
         pieces = []
-        for piece in self._llm.stream(ask(system, "\n\n".join(filter(None, parts)))):
+        for piece in self._llm.stream(ask(system, "\n\n".join(filter(None, parts)), style)):
             pieces.append(piece)
             on_piece(piece)
         return "".join(pieces)

@@ -10,7 +10,16 @@ from contextlib import asynccontextmanager
 from contextvars import copy_context
 from typing import Annotated, Any
 
-from fastapi import APIRouter, BackgroundTasks, Depends, FastAPI, Request, Response, UploadFile
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Cookie,
+    Depends,
+    FastAPI,
+    Request,
+    Response,
+    UploadFile,
+)
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -19,9 +28,11 @@ from pymongo.errors import PyMongoError
 from starlette.exceptions import HTTPException
 
 from legalmind.accounts import Tokens, User
+from legalmind.agent.prompts import AUDIENCES
 from legalmind.agent.schemas import PlanStep, ToolName
 from legalmind.api import schemas as s
 from legalmind.api.limits import BodyLimit, RateLimiter
+from legalmind.api.web import add_web_app
 from legalmind.config import Settings, get_settings
 from legalmind.errors import AppError, AuthError
 from legalmind.logs import configure_logging, get_request_id, new_request_id
@@ -103,9 +114,127 @@ def logout(services: ServicesDep, user: UserDep) -> None:
     services.accounts.logout(user)
 
 
+def _profile(user: User) -> s.UserResponse:
+    return s.UserResponse(
+        id=user.id, email=user.email, name=user.name, role=user.role, created_at=user.created_at
+    )
+
+
 @auth.get("/me")
 def me(user: UserDep) -> s.UserResponse:
-    return s.UserResponse(id=user.id, email=user.email)
+    return _profile(user)
+
+
+@auth.patch("/me")
+def update_me(body: s.ProfileRequest, services: ServicesDep, user: UserDep) -> s.UserResponse:
+    return _profile(services.accounts.update_profile(user, body.model_dump(exclude_none=True)))
+
+
+@auth.post("/password", status_code=204)
+def change_password(body: s.PasswordChange, services: ServicesDep, user: UserDep) -> None:
+    """Also ends every other session of this user."""
+    services.accounts.change_password(user, body.current_password, body.new_password)
+
+
+@auth.post("/password/forgot", status_code=202, dependencies=[Depends(client_limit)])
+def forgot_password(
+    body: s.ForgotPassword, background: BackgroundTasks, services: ServicesDep
+) -> s.Options:
+    """The reply is the same for every address, so it does not reveal who has an account."""
+    if services.mailer.available:
+        background.add_task(_send_reset, services, body.email)
+    return _options(services)
+
+
+@auth.post("/password/reset", status_code=204, dependencies=[Depends(client_limit)])
+def reset_password(body: s.ResetPassword, services: ServicesDep) -> None:
+    services.accounts.reset_password(body.token, body.password)
+
+
+def _send_reset(services: Services, email: str) -> None:
+    token = services.accounts.create_reset(email)
+    if token:
+        services.mailer.send(
+            email,
+            f"Reset your {services.settings.app_name} password",
+            f"Open this link to choose a new password:\n\n{services.accounts.reset_url(token)}\n\n"
+            f"It works once, for {services.settings.reset_minutes} minutes. If you did not ask for "
+            "it, you can ignore this email.",
+        )
+
+
+def _options(services: Services) -> s.Options:
+    return s.Options(
+        reset_email=services.mailer.available,
+        web_search=services.web.available,
+        voice=services.speech.available,
+        photo_descriptions=services.vision.available,
+        max_upload_mb=services.settings.max_upload_mb,
+    )
+
+
+@auth.get("/options")
+def options(services: ServicesDep) -> s.Options:
+    return _options(services)
+
+
+# Browsers. The long-lived token is kept in a cookie that scripts cannot read and other sites
+# cannot send. Pages hold only the short access token, in memory.
+
+COOKIE = "session"
+COOKIE_PATH = "/api/v1/auth"
+
+
+def _browser(services: Services, response: Response, tokens: Tokens) -> s.BrowserSession:
+    response.set_cookie(
+        COOKIE,
+        tokens.refresh_token,
+        max_age=services.settings.refresh_token_days * 86400,
+        path=COOKIE_PATH,
+        httponly=True,
+        samesite="strict",
+        secure=services.settings.app_env == "production",
+    )
+    user = services.accounts.authenticate(tokens.access_token)
+    return s.BrowserSession(
+        access_token=tokens.access_token, expires_in=tokens.expires_in, user=_profile(user)
+    )
+
+
+@auth.post("/browser/register", status_code=201, dependencies=[Depends(client_limit)])
+def browser_register(
+    body: s.Credentials, services: ServicesDep, response: Response
+) -> s.BrowserSession:
+    return _browser(services, response, services.accounts.register(body.email, body.password))
+
+
+@auth.post("/browser/login", dependencies=[Depends(client_limit)])
+def browser_login(
+    body: s.LoginRequest, services: ServicesDep, response: Response
+) -> s.BrowserSession:
+    return _browser(services, response, services.accounts.login(body.email, body.password))
+
+
+@auth.post("/browser/session")
+def browser_session(
+    request: Request,
+    services: ServicesDep,
+    response: Response,
+    session: Annotated[str, Cookie(max_length=200)] = "",
+) -> s.BrowserSession:
+    """A new access token from the cookie, when a page opens or the last one has expired."""
+    address = request.client.host if request.client else "unknown"
+    limit = services.settings.requests_per_minute
+    request.app.state.limiter.check(f"session:{address}", limit)
+    if not session:
+        raise AuthError("Please log in.")
+    return _browser(services, response, services.accounts.resume(session))
+
+
+@auth.post("/browser/logout", status_code=204)
+def browser_logout(services: ServicesDep, user: UserDep, response: Response) -> None:
+    services.accounts.logout(user)
+    response.delete_cookie(COOKIE, path=COOKIE_PATH, httponly=True, samesite="strict")
 
 
 # Documents
@@ -134,6 +263,16 @@ def get_document(document_id: s.Id, services: ServicesDep, user: UserDep) -> s.D
     return s.DocumentResponse.of(services.library.get(user.id, document_id))
 
 
+@documents.get("/{document_id}/sections")
+def get_sections(document_id: s.Id, services: ServicesDep, user: UserDep) -> list[s.Section]:
+    """The text that was read from the document, in order."""
+    services.library.get(user.id, document_id)
+    return [
+        s.Section(page_start=part.page_start, page_end=part.page_end, text=part.text)
+        for part in services.library.sections(user.id, document_id)
+    ]
+
+
 @documents.delete("/{document_id}", status_code=204)
 def delete_document(document_id: s.Id, services: ServicesDep, user: UserDep) -> None:
     services.library.delete(user.id, document_id)
@@ -147,6 +286,10 @@ def _chosen(services: Services, user: User, body: s.Filters) -> list[str]:
         uploaded_after=body.uploaded_after,
         uploaded_before=body.uploaded_before,
     )
+
+
+def _style(user: User) -> str:
+    return AUDIENCES.get(user.role or "", "")
 
 
 # Chat
@@ -186,7 +329,9 @@ def _stream(work: Callable[[Callable[[dict[str, Any]], None]], dict[str, Any]]) 
 @chat.post("/chat", dependencies=[AiLimit])
 def ask(body: s.ChatRequest, services: ServicesDep, user: UserDep) -> s.ChatResponse:
     ids = _chosen(services, user, body)
-    result = services.chat.ask(user.id, body.question, body.conversation_id, ids, web=body.web)
+    result = services.chat.ask(
+        user.id, body.question, body.conversation_id, ids, web=body.web, style=_style(user)
+    )
     return s.ChatResponse(**result)
 
 
@@ -196,7 +341,7 @@ def ask_stream(body: s.ChatRequest, services: ServicesDep, user: UserDep) -> Res
     ids = _chosen(services, user, body)
     return _stream(
         lambda emit: services.chat.ask(
-            user.id, body.question, body.conversation_id, ids, emit, body.web
+            user.id, body.question, body.conversation_id, ids, emit, body.web, _style(user)
         )
     )
 
@@ -244,7 +389,7 @@ def _run_tool(
     services: Services, user: User, tool: ToolName, query: str, ids: list[str]
 ) -> s.ToolResponse:
     step = PlanStep(tool=tool, query=query, documents=[], depends_on=[])
-    content, citations, notes = services.agent.run_tool(user.id, step, ids)
+    content, citations, notes = services.agent.run_tool(user.id, step, ids, _style(user))
     return s.ToolResponse(
         content=content, citations=[s.Citation(**item) for item in citations], notes=notes
     )
@@ -430,7 +575,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
         yield
 
     app = FastAPI(
-        title="LegalMind AI",
+        title=settings.app_name,
         description="Reads legal documents, compares contracts and cites its sources.",
         version="0.1.0",
         lifespan=lifespan,
@@ -439,6 +584,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
     for router in (auth, documents, chat, tools, diagnostics):
         app.include_router(router, prefix="/api/v1")
     app.include_router(operations)
+    add_web_app(app)
     app.add_exception_handler(RequestValidationError, _validation_response)
     app.add_exception_handler(HTTPException, _http_response)
     app.add_exception_handler(AppError, _error_response)

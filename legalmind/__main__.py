@@ -46,12 +46,30 @@ def download() -> None:
     print(f"The search models are ready in {settings.model_dir}.")
 
 
+def reset_link(email: str) -> int:
+    """For installations without email. Only someone who can run commands here can make one."""
+    from legalmind.accounts import Accounts
+    from legalmind.config import get_settings
+    from legalmind.db import connect
+
+    settings = get_settings()
+    accounts = Accounts(connect(settings), settings)
+    token = accounts.create_reset(email)
+    if token is None:
+        print("There is no account with this email.")
+        return 1
+    print(f"Works once, for {settings.reset_minutes} minutes:\n{accounts.reset_url(token)}")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="legalmind")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("setup", help="create .env")
     commands.add_parser("check", help="test the database and model connections")
     commands.add_parser("download", help="fetch the search models before first use")
+    reset = commands.add_parser("reset-link", help="make a password reset link")
+    reset.add_argument("email")
     serve = commands.add_parser("serve", help="start the API")
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8000)
@@ -60,6 +78,8 @@ def main() -> int:
         setup()
     elif arguments.command == "check":
         return check()
+    elif arguments.command == "reset-link":
+        return reset_link(arguments.email)
     elif arguments.command == "download":
         download()
     else:

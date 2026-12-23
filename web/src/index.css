@@ -1,0 +1,161 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/newsreader/opsz.css';
+@import '@fontsource-variable/newsreader/opsz-italic.css';
+@import '@fontsource-variable/schibsted-grotesk/wght.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Colour roles. Pink "tape" is kept for one meaning: a link between an answer and its source. */
+:root {
+  --c-paper: #f2f5f3;
+  --c-surface: #ffffff;
+  --c-sunken: #e8eeea;
+  --c-line: #d3ddd7;
+  --c-line-strong: #82938b;
+  --c-ink: #14221e;
+  --c-muted: #53655e;
+  --c-brand: #17443a;
+  --c-brand-hover: #0f332b;
+  --c-on-brand: #ffffff;
+  --c-tape: #b52d57;
+  --c-tape-soft: #fbe6ec;
+  --c-danger: #a3281c;
+  --c-danger-soft: #fbeae7;
+  --c-warn: #7a5200;
+  --c-warn-soft: #fbf1d9;
+  --c-rail: #12332c;
+  --c-rail-raised: #1f473e;
+  --c-rail-text: #c5d6cf;
+  color-scheme: light;
+}
+.dark {
+  --c-paper: #0f1815;
+  --c-surface: #17231f;
+  --c-sunken: #1f2e29;
+  --c-line: #2c3e38;
+  --c-line-strong: #71867d;
+  --c-ink: #e6eeea;
+  --c-muted: #a0b3ab;
+  --c-brand: #8fcdb9;
+  --c-brand-hover: #aadccb;
+  --c-on-brand: #0d2620;
+  --c-tape: #f08cab;
+  --c-tape-soft: #43202d;
+  --c-danger: #f39a8e;
+  --c-danger-soft: #40201c;
+  --c-warn: #e6c069;
+  --c-warn-soft: #382c10;
+  --c-rail: #0b1210;
+  --c-rail-raised: #1b2925;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-paper: var(--c-paper);
+  --color-surface: var(--c-surface);
+  --color-sunken: var(--c-sunken);
+  --color-line: var(--c-line);
+  --color-line-strong: var(--c-line-strong);
+  --color-ink: var(--c-ink);
+  --color-muted: var(--c-muted);
+  --color-brand: var(--c-brand);
+  --color-brand-hover: var(--c-brand-hover);
+  --color-on-brand: var(--c-on-brand);
+  --color-tape: var(--c-tape);
+  --color-tape-soft: var(--c-tape-soft);
+  --color-danger: var(--c-danger);
+  --color-danger-soft: var(--c-danger-soft);
+  --color-warn: var(--c-warn);
+  --color-warn-soft: var(--c-warn-soft);
+  --color-rail: var(--c-rail);
+  --color-rail-raised: var(--c-rail-raised);
+  --color-rail-text: var(--c-rail-text);
+  --font-sans: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+  --font-serif: 'Newsreader Variable', Georgia, serif;
+  --text-xs: 0.78rem;
+  --text-xs--line-height: 1.15rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.3rem;
+  --text-base: 0.9688rem;
+  --text-base--line-height: 1.5rem;
+  --radius-control: 6px;
+  --radius-panel: 10px;
+  --shadow-float: 0 12px 32px -8px rgb(10 30 24 / 0.28), 0 2px 6px rgb(10 30 24 / 0.1);
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-paper text-ink font-sans text-base antialiased; }
+  h1, h2, h3 { text-wrap: balance; }
+  button, [role='button'], summary, label:has(input) { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--c-brand); outline-offset: 2px; }
+  .on-rail :focus-visible, :focus-visible.on-rail { outline-color: #f4a9c0; }
+  ::selection { background: var(--c-tape-soft); color: var(--c-ink); }
+  dialog { color: inherit; }
+}
+
+@layer components {
+  .title { @apply font-serif text-[1.9rem] leading-[1.15] font-medium tracking-[-0.015em]; }
+  .heading { @apply font-serif text-[1.3rem] leading-snug font-medium tracking-[-0.01em]; }
+
+  .btn {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-control border border-transparent px-4 text-sm font-semibold whitespace-nowrap transition-colors disabled:opacity-50;
+  }
+  .btn-primary { @apply bg-brand text-on-brand hover:not-disabled:bg-brand-hover; }
+  .btn-plain { @apply border-line-strong/60 bg-surface text-ink hover:not-disabled:bg-sunken; }
+  .btn-quiet { @apply text-muted hover:not-disabled:bg-sunken hover:not-disabled:text-ink px-3; }
+  .btn-danger { @apply bg-danger text-surface hover:not-disabled:opacity-90; }
+  .btn-icon { @apply size-10 px-0; }
+
+  .field {
+    @apply bg-surface border-line-strong text-ink placeholder:text-muted block min-h-11 w-full rounded-control border px-3 py-2 text-base max-sm:text-[1rem];
+  }
+  .field:focus-visible { outline-offset: 0; }
+  .field[aria-invalid='true'] { @apply border-danger; }
+
+  .panel { @apply bg-surface border-line rounded-panel border; }
+
+  /* Long legal text */
+  .prose { @apply font-serif text-[1.125rem] leading-[1.68]; overflow-wrap: anywhere; }
+  .prose > * + * { margin-top: 0.9em; }
+  .prose :is(h1, h2, h3, h4) { @apply font-sans text-[1.02rem] leading-snug font-bold; margin-top: 1.7em; scroll-margin-top: 5rem; }
+  .prose > :first-child { margin-top: 0; }
+  .prose :is(ul, ol) { padding-left: 1.35em; }
+  .prose ul { list-style: disc; }
+  .prose ol { list-style: decimal; }
+  .prose li + li { margin-top: 0.4em; }
+  .prose li::marker { color: var(--c-muted); }
+  .prose blockquote { @apply border-line-strong border-l-2 pl-4 italic; }
+  .prose code { @apply bg-sunken rounded px-1 text-[0.9em]; }
+  .prose pre { @apply bg-sunken overflow-x-auto rounded-control p-3 text-sm; }
+  .prose a.link { @apply text-brand underline underline-offset-2; }
+  .prose hr { @apply border-line; }
+  .prose table { @apply w-full font-sans text-sm; }
+  .prose th { @apply border-line-strong border-b px-3 py-2 text-left align-bottom font-semibold; }
+  .prose td { @apply border-line min-w-32 border-b px-3 py-2.5 align-top; }
+
+  .cite {
+    @apply bg-tape-soft text-tape mx-0.5 inline-flex h-[1.35em] min-w-[1.5em] items-center justify-center rounded-[4px] px-1 align-[0.12em] font-sans text-[0.72em] leading-none font-bold transition-colors;
+  }
+  .cite:hover, .cite[aria-pressed='true'] { background: var(--c-tape); color: var(--c-surface); }
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+@keyframes slide-in { from { transform: translateX(24px); opacity: 0; } }
+@keyframes tape { from { transform: scaleX(0); } }
+@keyframes breathe { 50% { opacity: 0.35; } }
+.rise { animation: rise 0.25s ease-out; }
+.slide-in { animation: slide-in 0.2s ease-out; }
+.tape-draw { transform-origin: left; animation: tape 0.7s 0.25s cubic-bezier(0.3, 0.8, 0.3, 1) backwards; }
+.breathe { animation: breathe 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+@media print {
+  .no-print { display: none !important; }
+}

@@ -1,7 +1,7 @@
 -r requirements.txt
--r requirements-ui.txt
 pytest==9.2.0
 ruff==0.17.8
 mypy==2.5.0
 mongomock==4.3.0
 reportlab==5.2.0
+playwright==1.66.1

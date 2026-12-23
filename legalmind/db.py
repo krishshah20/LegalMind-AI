@@ -43,6 +43,7 @@ def connect(settings: Settings) -> Db:
 def ensure_indexes(db: Db) -> None:
     db.users.create_index("email", unique=True)
     db.sessions.create_index("expires_at", expireAfterSeconds=0)
+    db.password_resets.create_index("expires_at", expireAfterSeconds=0)
     db.documents.create_index([("user_id", ASCENDING), ("content_hash", ASCENDING)], unique=True)
     db.chunks.create_index([("user_id", ASCENDING), ("document_id", ASCENDING)])
     db.parents.create_index([("user_id", ASCENDING), ("document_id", ASCENDING)])

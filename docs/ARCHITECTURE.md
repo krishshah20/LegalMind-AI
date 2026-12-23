@@ -16,7 +16,9 @@
 | `legalmind/vision.py` | Photo descriptions, optional |
 | `legalmind/websearch.py` | Web search, optional |
 | `legalmind/services.py` | Builds everything once and connects it |
-| `ui` | Streamlit client. It only calls the API |
+| `legalmind/mail.py` | Password reset emails, optional |
+| `legalmind/api/web.py` | Serves the built web app |
+| `web` | The web app: React, TypeScript, Tailwind. It only calls the API |
 | `evaluation` | Retrieval and answer benchmarks |
 | `finetuning` | Separate experiment, not used by the application |
 
@@ -91,7 +93,10 @@ While an answer is streaming, the model is never switched after the first word.
 | MongoDB for everything | One system holds accounts, documents, vectors, keyword search and paused runs |
 | Fusion in Python | It works on every MongoDB version and shows each stage's score |
 | Rate limits in memory, no Redis | Enough for one API process. Several processes would each count separately, and that is when Redis becomes useful |
-| Streamlit | A usable interface with little code. It keeps logins in memory, so reloading the page means logging in again |
+| React app served by the API | Streamlit, used at first, could not give real addresses for pages, a source panel beside the answer, or a login that survives a reload. Serving the files from the API needs no second program and no access for other origins |
+| Refresh token in an `HttpOnly`, `SameSite=Strict` cookie for browsers | A script cannot read it and another site cannot send it. The access token is kept in memory only. Other programs still use the token routes |
+| The browser's token is not replaced on each use | Two open tabs share one cookie, and replacing it in one would look like theft in the other. Logging out or changing the password ends the session at once |
+| Role adds one instruction to the answer prompt | The sources and checks stay the same, and without a role the prompt is exactly the measured one |
 
 ## Known limits
 

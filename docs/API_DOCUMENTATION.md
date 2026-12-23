@@ -28,7 +28,14 @@ Invoke-RestMethod "$api/chat" -Method Post -Headers $headers -Body $question -Co
 | `POST /auth/login` | `email`, `password` | tokens |
 | `POST /auth/refresh` | `refresh_token` | new tokens. The old refresh token stops working |
 | `POST /auth/logout` | | 204. The session ends at once |
-| `GET /auth/me` | | `id`, `email` |
+| `GET /auth/me` | | `id`, `email`, `name`, `role`, `created_at` |
+| `PATCH /auth/me` | `name`, `role`: `lawyer`, `student`, `researcher`, `business` or `other`. Both optional | the same as above |
+| `POST /auth/password` | `current_password`, `new_password` | 204. Ends every other session |
+| `POST /auth/password/forgot` | `email` | 202, the same reply for every address |
+| `POST /auth/password/reset` | `token`, `password` | 204. Ends every session |
+| `GET /auth/options` | | what this installation offers, such as web search and voice |
+
+The web app uses `POST /auth/browser/register`, `/login`, `/session` and `/logout`. They keep the refresh token in a cookie that scripts cannot read, and return only the access token.
 
 The access token lasts 15 minutes and the refresh token 14 days.
 
@@ -39,6 +46,7 @@ The access token lasts 15 minutes and the refresh token 14 days.
 | `POST /documents`, form field `file` | 202. Processing continues in the background |
 | `GET /documents` | All of your documents |
 | `GET /documents/{id}` | One document. `status` is `processing`, `ready` or `failed` |
+| `GET /documents/{id}/sections` | The text that was read, in order, with page numbers |
 | `DELETE /documents/{id}` | 204. Removes the file and everything made from it |
 
 PDF, DOCX, TXT and images are accepted, up to 20 MB. The type is checked from the content, not the file name.

@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     llm_routes: str = (
         "groq:openai/gpt-oss-120b,groq:openai/gpt-oss-20b,gemini:gemini-flash-lite-latest"
     )
+    app_name: str = "LegalMind AI"  # shown in emails and the API page. The web app has web/src/brand.ts
     groq_api_key: SecretStr = SecretStr("")
     gemini_api_key: SecretStr = SecretStr("")
     openai_api_key: SecretStr = SecretStr("")
@@ -39,6 +40,15 @@ class Settings(BaseSettings):
     # Web search, optional. It needs a Groq gpt-oss model, and each chat must allow it.
     web_search_route: str = "groq:openai/gpt-oss-20b"
     max_audio_mb: int = Field(default=10, gt=0)
+
+    # Password reset by email, optional. Without it, `python -m legalmind reset-link` makes a link.
+    app_url: str = "http://localhost:8501"  # where people open the app, used in the link
+    smtp_host: str = ""
+    smtp_port: int = Field(default=587, gt=0)  # 465 uses TLS from the start, others STARTTLS
+    smtp_username: str = ""
+    smtp_password: SecretStr = SecretStr("")
+    smtp_from: str = ""
+    reset_minutes: int = Field(default=30, gt=0)
 
     # Database
     mongodb_uri: SecretStr = SecretStr("")

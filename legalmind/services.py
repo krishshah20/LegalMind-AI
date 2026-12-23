@@ -19,6 +19,7 @@ from legalmind.ingestion.extract import Ocr
 from legalmind.ingestion.ocr import OcrEngine
 from legalmind.library import Library
 from legalmind.llm import build_gateway
+from legalmind.mail import Mailer
 from legalmind.retrieval.local_models import CrossEncoderReranker, FastEmbedder
 from legalmind.retrieval.models import Embedder, Reranker
 from legalmind.retrieval.pipeline import RetrievalPipeline
@@ -49,7 +50,8 @@ class Services:
         self.speech = Speech(settings)
         embedder = embedder or FastEmbedder(settings.embedding_model, settings.model_dir)
         self.accounts = Accounts(self.db, settings)
-        vision = Vision(settings)
+        self.mailer = Mailer(settings)
+        self.vision = vision = Vision(settings)
         self.library = Library(
             self.db,
             embedder,
@@ -64,9 +66,8 @@ class Services:
             reranker,
             settings,
         )
-        self._toolbox = Toolbox(
-            self.library, self.retrieval, self.llm, WebSearch(settings, reranker), settings
-        )
+        self.web = WebSearch(settings, reranker)
+        self._toolbox = Toolbox(self.library, self.retrieval, self.llm, self.web, settings)
         self._checkpointer = checkpointer
         self._prepared = False
         self._lock = threading.Lock()

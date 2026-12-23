@@ -12,11 +12,12 @@ An agent that reads legal documents, compares contracts and cites the page behin
 - **Listens and speaks.** Ask by voice, and have answers read aloud by your browser.
 - **Checks itself.** Citations that point nowhere are removed. Extracted items whose quote is not in the document are dropped.
 - **Asks first.** Deleting a document pauses the agent until you approve.
+- **Writes for the reader.** A lawyer, a student and a business user get the same facts, written differently. The role is chosen once and kept with the account.
 - **Keeps users apart.** Every query is limited to the logged-in user's documents.
 
 ```mermaid
 flowchart LR
-    C[Streamlit interface] -->|JWT, SSE| API[FastAPI]
+    C[Web app<br/>React, TypeScript, Tailwind] -->|JWT, SSE| API[FastAPI]
     API --> AG[LangGraph agent]
     API --> IN[Ingestion<br/>extract, OCR, chunk, embed]
     AG --> T[Legal tools]
@@ -30,7 +31,7 @@ flowchart LR
 
 ## Run it
 
-You need Python 3.11, a [MongoDB Atlas](https://cloud.mongodb.com) connection string, and a key from [Groq](https://console.groq.com/keys) or [Gemini](https://aistudio.google.com/apikey). In Atlas, allow your public IP address under Network Access. If connections fail now and then with a TLS alert, your provider may switch between several addresses, and each one must be allowed.
+You need Python 3.11, Node 24, a [MongoDB Atlas](https://cloud.mongodb.com) connection string, and a key from [Groq](https://console.groq.com/keys) or [Gemini](https://aistudio.google.com/apikey). In Atlas, allow your public IP address under Network Access. If connections fail now and then with a TLS alert, your provider may switch between several addresses, and each one must be allowed.
 
 ```powershell
 python -m venv .venv
@@ -39,17 +40,14 @@ pip install -r requirements-dev.txt
 python -m legalmind setup    # creates .env, then fill in MONGODB_URI and a key
 python -m legalmind check    # tests both connections
 python -m legalmind download # fetches the search models, about 180 MB
-python -m legalmind serve    # the API, http://127.0.0.1:8000/docs
+npm --prefix web ci          # the web app's packages
+npm --prefix web run build
+python -m legalmind serve    # http://localhost:8000, the API is described at /docs
 ```
 
-In a second terminal, start the interface:
+The web app is served by the API, so there is one address and one program. While changing the web app, `npm --prefix web run dev` shows changes at once.
 
-```powershell
-.venv\Scripts\activate
-streamlit run ui/app.py      # http://localhost:8501
-```
-
-To look around without any keys, run `python -m tests.demo_server` instead of `serve`. Search and text recognition are real there, but answers are canned and nothing is kept.
+To look around without any keys, run `python -m tests.demo_server` instead of `serve`, after building the web app. Search and text recognition are real there, but answers are canned and nothing is kept.
 
 Docker is covered in the [deployment guide](docs/DEPLOYMENT.md).
 
@@ -69,13 +67,14 @@ python check.py
 
 This runs formatting, lint, type checks and all tests that need no credentials. The AI provider is a local HTTP server, MongoDB is `mongomock`, and the embedding, reranking and OCR models are small stand-ins.
 
-`pytest -m live` runs the whole journey on your real AI provider and database, and removes its data afterwards. `pytest -m models` tests the real embedding, reranking and OCR models. `python -m evaluation.retrieval_benchmark` compares the search pipelines on real contracts.
+`pytest -m browser` opens the built web app in Edge or Chrome and goes through every flow and page at four screen sizes, in light and dark. `pytest -m live` runs the whole journey on your real AI provider and database, and removes its data afterwards. `pytest -m models` tests the real embedding, reranking and OCR models. `python -m evaluation.retrieval_benchmark` compares the search pipelines on real contracts.
 
 ## Status
 
 | Part | State |
 |---|---|
-| Accounts, ingestion, retrieval, agent, API, interface | Built, tested with stand-ins |
+| Accounts, ingestion, retrieval, agent, API | Built, tested with stand-ins |
+| Web app | Every flow and page tested in a real browser, with stand-ins for the AI. The sending of reset emails is tested with a stand-in mail server only |
 | Embedding, reranking and OCR models | Tested with the real models |
 | Retrieval benchmark | [Measured on real contracts](docs/EVALUATION_REPORT.md) |
 | MongoDB Atlas | Tested live: upload, both search indexes and separation between accounts |

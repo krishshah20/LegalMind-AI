@@ -5,6 +5,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints
 
+from legalmind.accounts import Role
 from legalmind.config import RetrievalMode
 from legalmind.ingestion.extract import FileType
 
@@ -17,10 +18,14 @@ class Body(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+# The upper limit keeps hashing cost bounded.
+NewPassword = Annotated[str, Field(min_length=10, max_length=128)]
+Name = Annotated[str, StringConstraints(strip_whitespace=True, max_length=60)]
+
+
 class Credentials(Body):
     email: EmailStr
-    # The upper limit keeps hashing cost bounded.
-    password: str = Field(min_length=10, max_length=128)
+    password: NewPassword
 
 
 class LoginRequest(Body):
@@ -42,6 +47,46 @@ class TokenResponse(BaseModel):
 class UserResponse(BaseModel):
     id: str
     email: str
+    name: str = ""
+    role: Role | None = None
+    created_at: datetime | None = None
+
+
+class BrowserSession(BaseModel):
+    """For browsers. The refresh token is in a cookie that scripts cannot read."""
+
+    access_token: str
+    expires_in: int
+    user: UserResponse
+
+
+class ProfileRequest(Body):
+    name: Name | None = None
+    role: Role | None = None
+
+
+class PasswordChange(Body):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: NewPassword
+
+
+class ForgotPassword(Body):
+    email: EmailStr
+
+
+class ResetPassword(Body):
+    token: str = Field(min_length=20, max_length=200)
+    password: NewPassword
+
+
+class Options(BaseModel):
+    """What this installation can do, so the interface offers nothing that cannot work."""
+
+    reset_email: bool
+    web_search: bool
+    voice: bool
+    photo_descriptions: bool
+    max_upload_mb: int
 
 
 class DocumentResponse(BaseModel):
@@ -60,6 +105,12 @@ class DocumentResponse(BaseModel):
     @classmethod
     def of(cls, row: dict[str, Any]) -> "DocumentResponse":
         return cls(**{"ocr_pages": 0, **row, "id": row["_id"]})
+
+
+class Section(BaseModel):
+    page_start: int
+    page_end: int
+    text: str
 
 
 class Citation(BaseModel):
@@ -118,6 +169,7 @@ class MessageResponse(BaseModel):
     tools: list[str] = []
     model: str | None = None
     used_fallback: bool = False
+    approval_id: str | None = None  # only while the last message waits for an answer
 
 
 class DocumentRequest(Body):

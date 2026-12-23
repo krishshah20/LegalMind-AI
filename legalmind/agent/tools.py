@@ -39,9 +39,11 @@ class ToolRequest:
     user_id: str
     query: str
     document_ids: list[str]
+    style: str = ""  # how to write for this reader
 
 
-def ask(system: str, user: str) -> list[Message]:
+def ask(system: str, user: str, style: str = "") -> list[Message]:
+    system = f"{system}\n{style}" if style else system
     return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
 
@@ -166,13 +168,18 @@ class Toolbox:
 
     def summarise(self, request: ToolRequest) -> ToolOutput:
         sources, notes = self._sections(request)
+        batches = self._batches(sources, notes)
+        # A short document is summarised in one go, so its notes are already the final text.
+        style = request.style if len(batches) == 1 else ""
         parts = [
-            self._llm.complete(ask(prompts.SUMMARY_NOTES, format_sources(batch))).text
-            for batch in self._batches(sources, notes)
+            self._llm.complete(ask(prompts.SUMMARY_NOTES, format_sources(batch), style)).text
+            for batch in batches
         ]
         while len(parts) > 1:
             parts = [
-                self._llm.complete(ask(prompts.SUMMARY_MERGE, "\n\n".join(group))).text
+                self._llm.complete(
+                    ask(prompts.SUMMARY_MERGE, "\n\n".join(group), request.style)
+                ).text
                 for group in self._groups(parts)
             ]
         return ToolOutput(text=parts[0], sources=sources, notes=notes)
@@ -241,7 +248,7 @@ class Toolbox:
             ]
             blocks.append(f"Document: {part[0]['filename']}\n" + ("\n".join(lines) or "None"))
         user = f"Request: {request.query}\n\n" + "\n\n".join(blocks)
-        text = self._llm.complete(ask(prompts.COMPARE, user)).text
+        text = self._llm.complete(ask(prompts.COMPARE, user, request.style)).text
         return ToolOutput(text=text, sources=sources, notes=notes)
 
     def analyse_contract(self, request: ToolRequest) -> ToolOutput:

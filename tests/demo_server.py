@@ -7,6 +7,7 @@ Search, reranking and OCR are real. Answers are canned, so they say nothing abou
 
 import re
 import tempfile
+import time
 
 import mongomock
 import uvicorn
@@ -34,15 +35,74 @@ def plan(prompt: str) -> dict:
     return {"standalone_question": question, "reply": "", "steps": [step]}
 
 
+DELAY = 1.5  # seconds, so that loading states can be seen
+LONG = """## Short answer
+Either party may end the lease with **60 days written notice** [S1]. No reason is needed.
+
+## How notice is given
+- It must be in writing and is given when it is delivered [S1].
+- Rent stays due for the whole notice period [S2].
+
+## What happens at the end
+1. The tenant returns the keys and leaves the premises clean [S1].
+2. The landlord returns the deposit, after deductions for damage [S2].
+
+> Either party may end this lease with 60 days written notice.
+
+The documents do not say what happens if a notice is given late."""
+
+TABLE = """| Topic | lease.pdf | nda.pdf | Difference |
+|---|---|---|---|
+| Notice | 60 days, in writing [S1] | 30 days, in writing [S2] | The lease needs twice as long |
+| Governing law | Gujarat [S1] | Maharashtra [S2] | Different states |
+| Payment | 1200 dollars each month [S1] | Not found | Only the lease has payments |
+
+**Most important:** the notice periods differ, so ending both on one day needs two dates [S1][S2]."""
+
+
+def write(prompt: str) -> str:
+    time.sleep(DELAY)
+    if "Compare two legal documents" in prompt:
+        return TABLE
+    if "short notes" in prompt:
+        return "A lease of a flat for 24 months. The rent is 1200 dollars each month [S1]."
+    return LONG
+
+
+REPLIES = {
+    "Plan": plan,
+    "Clauses": {
+        "clauses": [
+            {
+                "clause_type": "termination",
+                "meaning": "Either side can end the lease with 60 days notice.",
+                "quote": "Either party may end this lease with 60 days written notice.",
+                "source": 1,
+            }
+        ]
+    },
+    "Risks": {
+        "risks": [
+            {
+                "title": "No protection against early termination",
+                "severity": "medium",
+                "reason": "The tenant can lose the flat with 60 days notice.",
+                "suggestion": "Ask for a longer notice period.",
+                "quote": "60 days written notice",
+                "source": 1,
+            }
+        ]
+    },
+    "ExtractedFields": {
+        "fields": [{"label": "Rent", "value": "1200 dollars", "quote": "1200 dollars", "source": 1}]
+    },
+    "text": write,
+}
+
+
 def main(port: int = 8000) -> None:
     ai = FakeAI()
-    ai.replies = {
-        "Plan": plan,
-        "Clauses": {"clauses": []},
-        "Risks": {"risks": []},
-        "ExtractedFields": {"fields": []},
-        "text": "This is a canned demo answer that costs $5 or $6 [S1].",
-    }
+    ai.replies = REPLIES
     with tempfile.TemporaryDirectory() as folder:
         settings = Settings(
             _env_file=None,

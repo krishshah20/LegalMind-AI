@@ -4,19 +4,11 @@
 # Ports are published on this computer only. Put a proxy with HTTPS in front to go further.
 services:
   api:
-    build: { context: ., target: api }
+    build: .
     env_file: .env
-    ports: ["127.0.0.1:8000:8000"]
+    # The web app and the API are one program. It answers on both addresses.
+    ports: ["127.0.0.1:8501:8000", "127.0.0.1:8000:8000"]
     volumes: ["app-data:/app/data"]
-    restart: unless-stopped
-
-  ui:
-    build: { context: ., target: ui }
-    environment:
-      LEGALMIND_API_URL: http://api:8000
-    ports: ["127.0.0.1:8501:8501"]
-    depends_on:
-      api: { condition: service_healthy }
     restart: unless-stopped
 
   # MongoDB with Atlas Search and Vector Search, for development.

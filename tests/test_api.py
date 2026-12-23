@@ -85,7 +85,11 @@ def test_forged_and_expired_tokens(client, services, alice):
 
 
 def test_every_route_needs_a_login(app, client):
-    public = {"/api/v1/auth/register", "/api/v1/auth/login", "/api/v1/auth/refresh"}
+    public = {
+        f"/api/v1/auth/{name}"
+        for name in ("register", "login", "refresh", "options", "password/forgot")
+        + ("password/reset", "browser/register", "browser/login")
+    }
     checked = 0
     for path, methods in app.openapi()["paths"].items():
         if not path.startswith("/api/v1") or path in public:
@@ -185,6 +189,7 @@ def test_other_users_get_404_everywhere(alice, bob, ai, lease, nda):
     attempts = [
         bob.get(f"/documents/{first}"),
         bob.delete(f"/documents/{first}"),
+        bob.get(f"/documents/{first}/sections"),
         bob.get(f"/conversations/{conversation}"),
         bob.delete(f"/conversations/{conversation}"),
         bob.post("/chat", {"question": "rent?", "document_ids": [first]}),

@@ -39,7 +39,7 @@ Risk detection, clause identification, contract review, research from several an
 | AI models | gpt-oss-120b and 20b on Groq, Gemini Flash Lite, Whisper |
 | Search | MongoDB Atlas Vector Search and Search, FastEmbed with ONNX |
 | Reading files | pypdf and RapidOCR among others, see `requirements.txt` |
-| Interface | Streamlit |
+| Web app | React, TypeScript, Tailwind, tested with Playwright |
 | Operations | Docker, Prometheus metrics, GitHub Actions |
 | Fine-tuning | Transformers, PEFT, bitsandbytes |
 
@@ -47,7 +47,7 @@ Risk detection, clause identification, contract review, research from several an
 
 ```mermaid
 flowchart LR
-    U[Streamlit or another program] -->|JWT| API[FastAPI]
+    U[Web app or another program] -->|JWT| API[FastAPI]
     API --> L[Library<br/>files, OCR, chunks]
     API --> A[Agent<br/>plan, check, run, cite]
     A --> T[11 tools]
@@ -73,7 +73,9 @@ Details: [architecture](ARCHITECTURE.md), [from file to answer](RAG_PIPELINE.md)
 
 | What | Result |
 |---|---|
-| Automated tests without credentials | 175 pass. They cover each account's separation, failures of the AI and database, and the interface |
+| Automated tests without credentials | 184 pass. They cover each account's separation, logins and password resets, and failures of the AI and database |
+| Web app in a real browser | 12 tests pass: every flow, and every page at four screen sizes in light and dark. The AI is a stand-in |
+| Web app in Docker with Groq and Atlas | Account, role, upload, question and source view work (2026-12-24) |
 | Live tests on Groq and Atlas | All 6 pass (2026-12-24, with gpt-oss-20b): follow-up questions, missing information, comparison, summary and extraction, search across documents, account separation and approved deletion |
 | Docker Compose with Groq and Atlas | Account, scanned file, question, restart and deletion work |
 | Search, 270 questions on 25 real contracts | Recall@5 0.725 against 0.589, 95% interval of the gain +0.07 to +0.20. [Report](EVALUATION_REPORT.md) |
@@ -114,11 +116,11 @@ python -m legalmind check
 python -m legalmind serve
 ```
 
-Start the interface in a second terminal with `streamlit run ui/app.py`. To look around without keys, use `python -m tests.demo_server` in place of `serve`.
+Build the web app once with `npm --prefix web ci` and `npm --prefix web run build`, then open http://localhost:8000. To look around without keys, use `python -m tests.demo_server` in place of `serve`.
 
 ## 9. How to deploy it
 
-`docker compose up --build` starts the API and interface on one computer. For a server, follow the [deployment guide](DEPLOYMENT.md): production mode, HTTPS in front, metrics blocked from the internet, a limited database user and backups. No cloud hosting has been set up, because it can cost money.
+`docker compose up --build` starts everything on one computer. For a server, follow the [deployment guide](DEPLOYMENT.md): production mode, HTTPS in front, metrics blocked from the internet, a limited database user and backups. No cloud hosting has been set up, because it can cost money.
 
 ## 10. What to do next
 

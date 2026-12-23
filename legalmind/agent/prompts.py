@@ -12,6 +12,18 @@ amounts, file names or other private details in it.
 
 WEB_ANSWER = "\n- Say which facts come from a web page and which from the documents."
 
+# How an answer is written for each kind of reader. The facts and sources stay the same.
+AUDIENCES = {
+    "lawyer": "The reader is a lawyer. Use precise legal terms without explaining them, lead with "
+    "the operative wording, and point out exceptions, conditions and ambiguous drafting.",
+    "student": "The reader is a law student. Explain each legal term the first time it appears, and "
+    "show step by step how the clause leads to the answer.",
+    "researcher": "The reader is a legal researcher. Be thorough, quote the key wording exactly, "
+    "and note where sources differ or stay silent.",
+    "business": "The reader is a business professional. Lead with what it means in practice, in "
+    "plain language, then give the deadlines, amounts and duties.",
+}
+
 PLANNER = """You plan work for a legal document assistant. Choose the fewest steps that fully \
 answer the request, at most {max_steps}. Write only the plan, as JSON. The system runs the tools afterwards.
 
