@@ -42,9 +42,19 @@ jobs:
       - run: npm --prefix web ci
       - run: npm --prefix web run build
       # The runner has Chrome installed. Every flow and page, against the real API.
-      - run: python -m pytest -m browser
+      - run: python -m pytest -m browser --tb=short --show-capture=no | tee report.txt
+        shell: bash # stops on a failure inside a pipe
         env:
           BROWSER: chrome
+          SHOTS: ${{ runner.temp }}
+      - if: failure()
+        name: Show the failures on the summary page
+        run: grep -E "^(E  |FAILED|ERROR|tests/.*in )" report.txt | head -40 | sed -e ':a;N;$!ba;s/\n/%0A/g' -e 's/^/::error::/'
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pictures
+          path: ${{ runner.temp }}/last-*.png
 
   image:
     needs: check

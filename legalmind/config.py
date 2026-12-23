@@ -18,7 +18,8 @@ class Settings(BaseSettings):
     llm_routes: str = (
         "groq:openai/gpt-oss-120b,groq:openai/gpt-oss-20b,gemini:gemini-flash-lite-latest"
     )
-    app_name: str = "LegalMind AI"  # shown in emails and the API page. The web app has web/src/brand.ts
+    # Shown in emails and on the API page. The web app has its own in web/src/brand.ts.
+    app_name: str = "LegalMind AI"
     groq_api_key: SecretStr = SecretStr("")
     gemini_api_key: SecretStr = SecretStr("")
     openai_api_key: SecretStr = SecretStr("")

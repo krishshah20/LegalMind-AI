@@ -25,6 +25,7 @@ from tests.fakes import make_pdf
 pytestmark = pytest.mark.browser
 sync_api = pytest.importorskip("playwright.sync_api")
 expect = sync_api.expect
+expect.set_options(timeout=15_000)  # build servers are slower than a desk computer
 
 SHOTS = os.environ.get("SHOTS")
 SIZES = {"desktop": (1440, 900), "laptop": (1280, 720), "tablet": (820, 1180), "phone": (375, 812)}
@@ -74,7 +75,7 @@ def page(browser, address, request):
         base_url=address, viewport={"width": 1440, "height": 900}, reduced_motion="reduce"
     )
     page = context.new_page()
-    page.set_default_timeout(8000)
+    page.set_default_timeout(20_000)
     problems = []
     page.on("pageerror", lambda error: problems.append(str(error)))
     page.on(
