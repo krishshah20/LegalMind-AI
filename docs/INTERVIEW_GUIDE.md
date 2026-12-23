@@ -66,6 +66,12 @@ Move document processing to a job queue, share rate limits through Redis, store 
 | The page showed a stray "None" although every test passed | Automated tests check what you thought of. Looking at the real page finds the rest |
 | Wider sections made my pipeline look better than it was | Added a baseline with the same amount of text, so the comparison is fair |
 
+## Why is the fine-tuned model not in the application?
+
+I taught Qwen2.5-0.5B to name the type of a contract clause with LoRA, on a 4 GB GPU in 19 minutes. Accuracy went from 44.4% to 87.7% on contracts it had never seen. A TF-IDF classifier with logistic regression reaches 86.6%, and the difference between the two could be chance (p = 0.49). The classifier is far faster and needs no GPU, so for this task I would ship the classifier. Fine-tuning would earn its place on a task that a classifier cannot do, such as writing text in a fixed style.
+
+The first full run failed at 83% with no GPU memory left. I moved from batches of two to one with more accumulation, which keeps the same effective batch, and capped PyTorch's share of the card. Details are in the [report](FINETUNING_REPORT.md).
+
 ## For your resume
 
 Use this now:

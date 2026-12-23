@@ -80,7 +80,7 @@ This runs formatting, lint, type checks and all tests that need no credentials. 
 | Answer quality | Benchmark written and tested with a stand-in AI. **Not measured yet**, it needs an AI key: `python -m evaluation.answer_benchmark` |
 | Docker | Images are built by CI. The full Compose setup is **not tested yet** |
 | Voice questions | Built, tested with stand-ins |
-| Fine-tuning experiment | Not started |
+| Fine-tuning experiment | Done with LoRA on a 4 GB GPU: 87.7% against 44.4% for the original model, but a simple classifier reaches 86.6%. See the [report](docs/FINETUNING_REPORT.md). The application does not use it |
 
 ## Documents
 
