@@ -48,7 +48,7 @@ export const ROLES: Record<Role, RoleInfo> = {
   business: {
     label: 'Corporate or business professional',
     detail: 'Agreements you need to act on',
-    answers: 'What it means in practice, in plain language, then deadlines, amounts and duties.',
+    answers: 'The answer first, in plain language, then the deadlines, amounts and duties that belong to it.',
     tasks: ['summary', 'review', 'facts'],
     questions: [
       'What are we agreeing to, in plain language?',
