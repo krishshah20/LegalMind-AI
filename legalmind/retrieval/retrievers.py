@@ -1,15 +1,20 @@
 """Dense and keyword retrievers, for MongoDB Atlas and for any other MongoDB."""
 
+import logging
 import re
+import time
 from collections.abc import Mapping
 from typing import Any
 
 import numpy as np
+from pymongo.errors import PyMongoError
 from rank_bm25 import BM25Plus
 
 from legalmind.config import Settings
 from legalmind.db import Db
 from legalmind.retrieval.models import Embedder, Retriever, ScoredChunk, SearchScope
+
+logger = logging.getLogger(__name__)
 
 _FIELDS = ("parent_id", "document_id", "filename", "page_start", "page_end", "text")
 STOPWORDS = frozenset(
@@ -125,6 +130,42 @@ class AtlasBM25:
             ]
         )
         return [to_chunk(row, row["score"], self.name) for row in rows]
+
+
+def wait_for_atlas(
+    db: Db, settings: Settings, user_id: str, document_id: str, *, timeout: float = 60
+) -> bool:
+    """Atlas indexes new chunks some seconds after they are stored. Wait until both show them all."""
+    owned = {"user_id": user_id, "document_id": document_id}
+    sample = db.chunks.find_one(owned)
+    if sample is None:
+        return True
+    total = min(db.chunks.count_documents(owned), 10_000)  # the most a vector search returns
+    vector = {
+        "index": settings.vector_index_name,
+        "path": "embedding",
+        "queryVector": sample["embedding"],
+        "exact": True,
+        "limit": total,
+        "filter": owned,
+    }
+    filters = [{"equals": {"path": path, "value": value}} for path, value in owned.items()]
+    text = {"index": settings.text_index_name, "compound": {"filter": filters}}
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            found = [
+                len(list(db.chunks.aggregate([stage, {"$limit": total}, {"$project": {"_id": 1}}])))
+                for stage in ({"$vectorSearch": vector}, {"$search": text})
+            ]
+            if min(found) >= total:
+                return True
+        except PyMongoError as error:  # the document is stored, so a failed check must not lose it
+            logger.warning("Index check failed", extra={"error": type(error).__name__})
+        if time.monotonic() >= deadline:
+            logger.warning("Not searchable yet", extra={"document_id": document_id})
+            return False
+        time.sleep(1)
 
 
 def _scoped_rows(db: Db, scope: SearchScope) -> list[dict[str, Any]]:

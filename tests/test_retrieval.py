@@ -110,3 +110,40 @@ def test_atlas_queries_always_filter_by_user_and_document():
         {"equals": {"path": "user_id", "value": "alice"}},
         {"in": {"path": "document_id", "value": ["d1", "d2"]}},
     ]
+
+
+def test_waits_until_atlas_shows_every_chunk(monkeypatch, settings):
+    from types import SimpleNamespace
+
+    from pymongo.errors import AutoReconnect
+
+    from legalmind.retrieval import retrievers
+
+    class Chunks:
+        # Each round asks the vector index, then the text index.
+        answers = [[], [], AutoReconnect("lost"), [1, 2], [1], [1, 2], [1, 2]]
+        stages = []
+
+        def find_one(self, query):
+            return {"embedding": [1.0]}
+
+        def count_documents(self, query):
+            return 2
+
+        def aggregate(self, pipeline):
+            self.stages.append(pipeline[0])
+            answer = self.answers.pop(0) if self.answers else []
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+
+    chunks = Chunks()
+    monkeypatch.setattr(retrievers.time, "sleep", lambda seconds: None)
+    db = SimpleNamespace(chunks=chunks)
+    assert retrievers.wait_for_atlas(db, settings, "alice", "lease")
+    assert chunks.answers == []
+    assert chunks.stages[0]["$vectorSearch"]["filter"] == {
+        "user_id": "alice",
+        "document_id": "lease",
+    }
+    assert not retrievers.wait_for_atlas(db, settings, "alice", "lease", timeout=0)

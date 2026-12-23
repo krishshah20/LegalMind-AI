@@ -29,7 +29,7 @@ flowchart LR
 
 ## Run it
 
-You need Python 3.11, a [MongoDB Atlas](https://cloud.mongodb.com) connection string, and a key from [Groq](https://console.groq.com/keys) or [Gemini](https://aistudio.google.com/apikey).
+You need Python 3.11, a [MongoDB Atlas](https://cloud.mongodb.com) connection string, and a key from [Groq](https://console.groq.com/keys) or [Gemini](https://aistudio.google.com/apikey). In Atlas, allow your public IP address under Network Access. If connections fail now and then with a TLS alert, your provider may switch between several addresses, and each one must be allowed.
 
 ```powershell
 python -m venv .venv
@@ -76,7 +76,8 @@ This runs formatting, lint, type checks and all tests that need no credentials. 
 | Accounts, ingestion, retrieval, agent, API, interface | Built, tested with stand-ins |
 | Embedding, reranking and OCR models | Tested with the real models |
 | Retrieval benchmark | [Measured on real contracts](docs/EVALUATION_REPORT.md) |
-| Real AI provider and MongoDB Atlas | **Not tested yet** |
+| MongoDB Atlas | Tested live: upload, both search indexes and separation between accounts |
+| Real AI provider | **Not tested yet**. 5 of the 6 live tests need an AI key |
 | Answer quality | Benchmark written and tested with a stand-in AI. **Not measured yet**, it needs an AI key: `python -m evaluation.answer_benchmark` |
 | Docker | Images are built by CI. The full Compose setup is **not tested yet** |
 | Voice questions | Built, tested with stand-ins |
@@ -86,6 +87,7 @@ This runs formatting, lint, type checks and all tests that need no credentials. 
 
 - [Architecture and decisions](docs/ARCHITECTURE.md)
 - [Evaluation report](docs/EVALUATION_REPORT.md)
+- [Fine-tuning report](docs/FINETUNING_REPORT.md)
 - [Deployment](docs/DEPLOYMENT.md)
 - [Interview guide](docs/INTERVIEW_GUIDE.md)
 

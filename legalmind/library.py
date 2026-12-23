@@ -15,6 +15,7 @@ from legalmind.errors import AppError, FileTooLargeError, NotFoundError
 from legalmind.ingestion.chunking import build_chunks
 from legalmind.ingestion.extract import Ocr, detect_type, extract
 from legalmind.retrieval.models import Embedder, Passage, SearchScope
+from legalmind.retrieval.retrievers import wait_for_atlas
 
 logger = logging.getLogger(__name__)
 
@@ -136,6 +137,8 @@ class Library:
                     self._settings.child_overlap,
                 ),
             )
+            if self._settings.search_backend == "atlas":
+                wait_for_atlas(self._db, self._settings, user_id, document_id)
             update = {
                 "status": "ready",
                 "pages": len(extracted.pages),
