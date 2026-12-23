@@ -1,0 +1,938 @@
+{
+ "summary": {
+  "model": "gemini:gemini-flash-lite-latest",
+  "problems": 40,
+  "answered": 40,
+  "right": {
+   "area": 39,
+   "city": 40,
+   "language": 24,
+   "fee": 40,
+   "lawyers": 39
+  },
+  "right_with_keywords_only": 18,
+  "median_seconds": 1.2
+ },
+ "rows": [
+  {
+   "problem": "My landlord in Pune won't return my 60,000 deposit.",
+   "expected": [
+    "tenancy",
+    "Pune",
+    "",
+    0
+   ],
+   "keywords": true,
+   "seconds": 1.2,
+   "found": {
+    "area": "tenancy",
+    "city": "Pune",
+    "language": "",
+    "max_fee": 0,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": true,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "The police took my brother from our home in Patna last night, we need bail.",
+   "expected": [
+    "criminal_defence",
+    "Patna",
+    "",
+    0
+   ],
+   "keywords": true,
+   "seconds": 0.7,
+   "found": {
+    "area": "criminal_defence",
+    "city": "Patna",
+    "language": "",
+    "max_fee": 0,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": true,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "I lost 2 lakh to a man on video call who said he was CBI. I live in Delhi.",
+   "expected": [
+    "cyber_crime",
+    "Delhi",
+    "",
+    0
+   ],
+   "keywords": false,
+   "seconds": 0.9,
+   "found": {
+    "area": "cyber_crime",
+    "city": "Delhi",
+    "language": "",
+    "max_fee": 0,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": true,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "A customer's cheque of 5 lakh came back unpaid. My shop is in Surat.",
+   "expected": [
+    "cheque_bounce",
+    "Surat",
+    "",
+    0
+   ],
+   "keywords": true,
+   "seconds": 2.4,
+   "found": {
+    "area": "cheque_bounce",
+    "city": "Surat",
+    "language": "",
+    "max_fee": 0,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": true,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "My husband hits me and his family wants more dowry. Jaipur.",
+   "expected": [
+    "domestic_violence",
+    "Jaipur",
+    "",
+    0
+   ],
+   "keywords": true,
+   "seconds": 1.5,
+   "found": {
+    "area": "domestic_violence",
+    "city": "Jaipur",
+    "language": "",
+    "max_fee": 0,
+    "in_danger": true
+   },
+   "area": true,
+   "city": true,
+   "language": true,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "We both want to end our marriage peacefully. We live in Kochi.",
+   "expected": [
+    "divorce_family",
+    "Kochi",
+    "",
+    0
+   ],
+   "keywords": true,
+   "seconds": 0.9,
+   "found": {
+    "area": "divorce_family",
+    "city": "Kochi",
+    "language": "",
+    "max_fee": 0,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": true,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "The builder in Bengaluru is three years late giving me my flat.",
+   "expected": [
+    "property",
+    "Bengaluru",
+    "",
+    0
+   ],
+   "keywords": true,
+   "seconds": 1.8,
+   "found": {
+    "area": "property",
+    "city": "Bengaluru",
+    "language": "",
+    "max_fee": 0,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": true,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "My company in Hyderabad has not paid my salary for four months.",
+   "expected": [
+    "employment",
+    "Hyderabad",
+    "",
+    0
+   ],
+   "keywords": true,
+   "seconds": 3.8,
+   "found": {
+    "area": "employment",
+    "city": "Hyderabad",
+    "language": "",
+    "max_fee": 0,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": true,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "Health insurance refused my hospital claim. Chennai. I can pay 1500 at most.",
+   "expected": [
+    "consumer",
+    "Chennai",
+    "",
+    1500
+   ],
+   "keywords": true,
+   "seconds": 0.6,
+   "found": {
+    "area": "consumer",
+    "city": "Chennai",
+    "language": "",
+    "max_fee": 1500,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": true,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "Someone is selling shoes with my brand name in Mumbai.",
+   "expected": [
+    "intellectual_property",
+    "Mumbai",
+    "",
+    0
+   ],
+   "keywords": false,
+   "seconds": 0.9,
+   "found": {
+    "area": "intellectual_property",
+    "city": "Mumbai",
+    "language": "",
+    "max_fee": 0,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": true,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "I got a GST notice for my shop in Indore.",
+   "expected": [
+    "tax_gst",
+    "Indore",
+    "",
+    0
+   ],
+   "keywords": false,
+   "seconds": 0.9,
+   "found": {
+    "area": "tax_gst",
+    "city": "Indore",
+    "language": "",
+    "max_fee": 0,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": true,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "Father died without a will and my brothers won't share. Kolkata.",
+   "expected": [
+    "wills_succession",
+    "Kolkata",
+    "",
+    0
+   ],
+   "keywords": true,
+   "seconds": 1.1,
+   "found": {
+    "area": "wills_succession",
+    "city": "Kolkata",
+    "language": "",
+    "max_fee": 0,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": true,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "A truck hit my scooter in Nagpur and I broke my leg. I want compensation.",
+   "expected": [
+    "motor_accident",
+    "Nagpur",
+    "",
+    0
+   ],
+   "keywords": false,
+   "seconds": 4.6,
+   "found": {
+    "area": "motor_accident",
+    "city": "Nagpur",
+    "language": "",
+    "max_fee": 0,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": true,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "The passport office in Guwahati keeps rejecting my application.",
+   "expected": [
+    "immigration",
+    "Guwahati",
+    "",
+    0
+   ],
+   "keywords": true,
+   "seconds": 4.2,
+   "found": {
+    "area": "immigration",
+    "city": "Guwahati",
+    "language": "",
+    "max_fee": 0,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": true,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "My RTI got no reply for 90 days from the Bhubaneswar office.",
+   "expected": [
+    "public_law",
+    "Bhubaneswar",
+    "",
+    0
+   ],
+   "keywords": false,
+   "seconds": 1.3,
+   "found": {
+    "area": "public_law",
+    "city": "Bhubaneswar",
+    "language": "",
+    "max_fee": 0,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": true,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "We are three friends starting a company in Chandigarh and need a shareholder agreement.",
+   "expected": [
+    "corporate",
+    "Chandigarh",
+    "",
+    0
+   ],
+   "keywords": false,
+   "seconds": 4.0,
+   "found": {
+    "area": "corporate",
+    "city": "Chandigarh",
+    "language": "",
+    "max_fee": 0,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": true,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "Recovery agents shout outside my house in Lucknow for a personal loan.",
+   "expected": [
+    "banking_recovery",
+    "Lucknow",
+    "",
+    0
+   ],
+   "keywords": true,
+   "seconds": 0.9,
+   "found": {
+    "area": "banking_recovery",
+    "city": "Lucknow",
+    "language": "",
+    "max_fee": 0,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": true,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "Police say they found ganja in my son's bag in Mumbai.",
+   "expected": [
+    "drug_offences",
+    "Mumbai",
+    "",
+    0
+   ],
+   "keywords": true,
+   "seconds": 1.0,
+   "found": {
+    "area": "drug_offences",
+    "city": "Mumbai",
+    "language": "",
+    "max_fee": 0,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": true,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "ED sent me a summons about money laundering. I am in Delhi and want to speak Hindi.",
+   "expected": [
+    "white_collar_crime",
+    "Delhi",
+    "Hindi",
+    0
+   ],
+   "keywords": true,
+   "seconds": 0.6,
+   "found": {
+    "area": "white_collar_crime",
+    "city": "Delhi",
+    "language": "Hindi",
+    "max_fee": 0,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": true,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "A teacher touched my 9 year old daughter. Vadodara.",
+   "expected": [
+    "child_protection",
+    "Vadodara",
+    "",
+    0
+   ],
+   "keywords": false,
+   "seconds": 3.0,
+   "found": {
+    "area": "child_protection",
+    "city": "Vadodara",
+    "language": "",
+    "max_fee": 0,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": true,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "मकान मालिक मेरी जमा राशि नहीं लौटा रहा। मैं इंदौर में रहता हूँ।",
+   "expected": [
+    "tenancy",
+    "Indore",
+    "",
+    0
+   ],
+   "keywords": false,
+   "seconds": 4.0,
+   "found": {
+    "area": "tenancy",
+    "city": "Indore",
+    "language": "Hindi",
+    "max_fee": 0,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": false,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "पटना में मेरे भाई को पुलिस ने गिरफ्तार कर लिया है, ज़मानत चाहिए।",
+   "expected": [
+    "criminal_defence",
+    "Patna",
+    "",
+    0
+   ],
+   "keywords": true,
+   "seconds": 4.4,
+   "found": {
+    "area": "criminal_defence",
+    "city": "Patna",
+    "language": "Hindi",
+    "max_fee": 0,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": false,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "मेरे खाते से UPI से 80,000 रुपये चले गए। लखनऊ।",
+   "expected": [
+    "cyber_crime",
+    "Lucknow",
+    "",
+    0
+   ],
+   "keywords": false,
+   "seconds": 0.9,
+   "found": {
+    "area": "cyber_crime",
+    "city": "Lucknow",
+    "language": "Hindi",
+    "max_fee": 0,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": false,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "जयपुर में कंपनी ने मुझे बिना कारण नौकरी से निकाल दिया।",
+   "expected": [
+    "employment",
+    "Jaipur",
+    "",
+    0
+   ],
+   "keywords": false,
+   "seconds": 1.3,
+   "found": {
+    "area": "employment",
+    "city": "Jaipur",
+    "language": "Hindi",
+    "max_fee": 0,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": false,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "मेरा दिया हुआ चेक नहीं, मुझे मिला चेक बाउंस हुआ है। दिल्ली।",
+   "expected": [
+    "cheque_bounce",
+    "Delhi",
+    "",
+    0
+   ],
+   "keywords": false,
+   "seconds": 0.9,
+   "found": {
+    "area": "cheque_bounce",
+    "city": "Delhi",
+    "language": "Hindi",
+    "max_fee": 0,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": false,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "पति रोज़ मारता है, दहेज मांगता है। मैं लखनऊ में हूँ।",
+   "expected": [
+    "domestic_violence",
+    "Lucknow",
+    "",
+    0
+   ],
+   "keywords": false,
+   "seconds": 3.4,
+   "found": {
+    "area": "domestic_violence",
+    "city": "Lucknow",
+    "language": "",
+    "max_fee": 0,
+    "in_danger": true
+   },
+   "area": true,
+   "city": true,
+   "language": true,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "मैं अब सूरत में हूँ लेकिन ज़मीन का झगड़ा पटना में है।",
+   "expected": [
+    "property",
+    "Patna",
+    "",
+    0
+   ],
+   "keywords": false,
+   "seconds": 0.8,
+   "found": {
+    "area": "property",
+    "city": "Patna",
+    "language": "Hindi",
+    "max_fee": 0,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": false,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "मकान मालिक घर खाली करने की धमकी दे रहा है। मुंबई। फीस 1000 तक।",
+   "expected": [
+    "tenancy",
+    "Mumbai",
+    "",
+    1000
+   ],
+   "keywords": false,
+   "seconds": 1.0,
+   "found": {
+    "area": "tenancy",
+    "city": "Mumbai",
+    "language": "Hindi",
+    "max_fee": 1000,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": false,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "મકાનમાલિક મારી ડિપોઝિટ પાછી આપતો નથી. હું અમદાવાદમાં રહું છું.",
+   "expected": [
+    "tenancy",
+    "Ahmedabad",
+    "",
+    0
+   ],
+   "keywords": false,
+   "seconds": 1.3,
+   "found": {
+    "area": "tenancy",
+    "city": "Ahmedabad",
+    "language": "Gujarati",
+    "max_fee": 0,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": false,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "સુરતમાં મારો ચેક બાઉન્સ થયો છે, સામેવાળો પૈસા આપતો નથી.",
+   "expected": [
+    "cheque_bounce",
+    "Surat",
+    "",
+    0
+   ],
+   "keywords": false,
+   "seconds": 1.0,
+   "found": {
+    "area": "cheque_bounce",
+    "city": "Surat",
+    "language": "Gujarati",
+    "max_fee": 0,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": false,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "રાજકોટમાં મારા પતિથી છૂટાછેડા લેવા છે. ગુજરાતીમાં વાત કરવી છે.",
+   "expected": [
+    "divorce_family",
+    "Rajkot",
+    "Gujarati",
+    0
+   ],
+   "keywords": false,
+   "seconds": 4.2,
+   "found": {
+    "area": "divorce_family",
+    "city": "Rajkot",
+    "language": "Gujarati",
+    "max_fee": 0,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": true,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "વડોદરામાં પિતાજીની મિલકતમાં ભાઈ ભાગ આપતો નથી, વસિયત નથી.",
+   "expected": [
+    "wills_succession",
+    "Vadodara",
+    "",
+    0
+   ],
+   "keywords": false,
+   "seconds": 0.9,
+   "found": {
+    "area": "property",
+    "city": "Vadodara",
+    "language": "Gujarati",
+    "max_fee": 0,
+    "in_danger": false
+   },
+   "area": false,
+   "city": true,
+   "language": false,
+   "fee": true,
+   "lawyers": false
+  },
+  {
+   "problem": "અમદાવાદમાં કંપનીએ ત્રણ મહિનાનો પગાર આપ્યો નથી.",
+   "expected": [
+    "employment",
+    "Ahmedabad",
+    "",
+    0
+   ],
+   "keywords": false,
+   "seconds": 1.0,
+   "found": {
+    "area": "employment",
+    "city": "Ahmedabad",
+    "language": "Gujarati",
+    "max_fee": 0,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": false,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "સુરતમાં ટ્રકે મારી બાઇકને ટક્કર મારી, વળતર જોઈએ છે.",
+   "expected": [
+    "motor_accident",
+    "Surat",
+    "",
+    0
+   ],
+   "keywords": false,
+   "seconds": 4.1,
+   "found": {
+    "area": "motor_accident",
+    "city": "Surat",
+    "language": "Gujarati",
+    "max_fee": 0,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": false,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "mera makan malik deposit wapas nahi de raha, Pune mein",
+   "expected": [
+    "tenancy",
+    "Pune",
+    "",
+    0
+   ],
+   "keywords": true,
+   "seconds": 3.1,
+   "found": {
+    "area": "tenancy",
+    "city": "Pune",
+    "language": "Hindi",
+    "max_fee": 0,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": false,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "Delhi me online fraud ho gaya, 50 hazar chale gaye",
+   "expected": [
+    "cyber_crime",
+    "Delhi",
+    "",
+    0
+   ],
+   "keywords": true,
+   "seconds": 1.0,
+   "found": {
+    "area": "cyber_crime",
+    "city": "Delhi",
+    "language": "Hindi",
+    "max_fee": 0,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": false,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "biwi se talaq chahiye, main Nagpur se hoon",
+   "expected": [
+    "divorce_family",
+    "Nagpur",
+    "",
+    0
+   ],
+   "keywords": false,
+   "seconds": 4.4,
+   "found": {
+    "area": "divorce_family",
+    "city": "Nagpur",
+    "language": "",
+    "max_fee": 0,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": true,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "naya phone kharab nikla, dukandar paise wapas nahi karta. Jaipur. 800 se zyada nahi de sakta",
+   "expected": [
+    "consumer",
+    "Jaipur",
+    "",
+    800
+   ],
+   "keywords": false,
+   "seconds": 0.7,
+   "found": {
+    "area": "consumer",
+    "city": "Jaipur",
+    "language": "Hindi",
+    "max_fee": 800,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": false,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "Ahmedabad ma mara bhai ne police pakdi gai chhe, jamin joie",
+   "expected": [
+    "criminal_defence",
+    "Ahmedabad",
+    "",
+    0
+   ],
+   "keywords": true,
+   "seconds": 4.5,
+   "found": {
+    "area": "criminal_defence",
+    "city": "Ahmedabad",
+    "language": "Gujarati",
+    "max_fee": 0,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": false,
+   "fee": true,
+   "lawyers": true
+  },
+  {
+   "problem": "builder ne flat ka possession nahi diya, Surat",
+   "expected": [
+    "property",
+    "Surat",
+    "",
+    0
+   ],
+   "keywords": true,
+   "seconds": 1.0,
+   "found": {
+    "area": "property",
+    "city": "Surat",
+    "language": "",
+    "max_fee": 0,
+    "in_danger": false
+   },
+   "area": true,
+   "city": true,
+   "language": true,
+   "fee": true,
+   "lawyers": true
+  }
+ ]
+}

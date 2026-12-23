@@ -16,6 +16,7 @@ from legalmind.agent.schemas import SENSITIVE_TOOLS, Plan, PlanStep, ToolOutput
 from legalmind.agent.tools import Toolbox, ToolRequest, ask, format_sources
 from legalmind.config import Settings
 from legalmind.errors import AppError, LLMError, NotFoundError
+from legalmind.languages import Language, say
 from legalmind.library import Library
 from legalmind.llm.base import Message
 from legalmind.llm.gateway import LLMGateway, estimate_tokens
@@ -56,6 +57,7 @@ class AgentState(TypedDict, total=False):
     question: str
     web: bool  # the user allowed web search for this question
     style: str  # how to write for this reader
+    language: Language
     history: list[Message]
     documents: list[dict[str, str]]  # label, id and name
     plan: dict[str, Any]
@@ -114,6 +116,7 @@ class LegalAgent:
         emit: Emit,
         web: bool = False,
         style: str = "",
+        language: Language = "en",
     ) -> tuple[AgentState, str | None]:
         """Returns the final state, or the state so far and what needs approval."""
         ids = self._library.scope(user_id, document_ids).document_ids
@@ -123,6 +126,7 @@ class LegalAgent:
             "question": question,
             "web": web and self._toolbox.web.available,
             "style": style,
+            "language": language,
             "history": history,
             "documents": [
                 {"label": f"D{n}", "id": document_id, "name": names.get(document_id, "")}
@@ -144,16 +148,22 @@ class LegalAgent:
         self._checkpointer.delete_thread(run_id)
 
     def run_tool(
-        self, user_id: str, step: PlanStep, document_ids: list[str], style: str = ""
+        self,
+        user_id: str,
+        step: PlanStep,
+        document_ids: list[str],
+        style: str = "",
+        language: Language = "en",
     ) -> tuple[str, list[dict[str, Any]], list[str]]:
         """Run one tool directly, without planning."""
-        output = self._toolbox.run(step.tool, ToolRequest(user_id, step.query, document_ids, style))
+        request = ToolRequest(user_id, step.query, document_ids, style, language)
+        output = self._toolbox.run(step.tool, request)
         text = output.text
         if not text:
             text = (
-                self._write(step.query, [], output.sources, style=style)
+                self._write(step.query, [], output.sources, style=style, language=language)
                 if output.sources
-                else NOT_FOUND
+                else say(NOT_FOUND, language)
             )
         text, citations = check_citations(text, output.sources)
         return text, citations, output.notes
@@ -283,6 +293,7 @@ class LegalAgent:
                 step.query,
                 self._documents_for(step, state, earlier),
                 state.get("style", ""),
+                state.get("language", "en"),
             )
             output = self._attempt(step, request)
         except (AppError, PyMongoError) as error:
@@ -372,7 +383,7 @@ class LegalAgent:
         if len(done) == 1 and done[0]["text"]:
             return {**fixed(done[0]["text"]), "notes": notes}  # already a complete answer
         if not state["sources"] and not any(result["text"] for result in done):
-            return {**fixed(NOT_FOUND), "notes": notes}
+            return {**fixed(say(NOT_FOUND, state.get("language", "en"))), "notes": notes}
 
         writer({"type": "status", "text": "Writing the answer"})
         text = self._write(
@@ -381,6 +392,7 @@ class LegalAgent:
             state["sources"],
             lambda piece: writer({"type": "token", "text": piece}),
             state.get("style", ""),
+            state.get("language", "en"),
         )
         return {"answer": text, "notes": notes}
 
@@ -391,6 +403,7 @@ class LegalAgent:
         sources: list[dict[str, Any]],
         on_piece: Callable[[str], None] = lambda piece: None,
         style: str = "",
+        language: Language = "en",
     ) -> str:
         finished = [f"Result of {r['tool']}:\n{r['text']}" for r in results if r["text"]]
         # Whole-document tools have used their sources already, so only search results are sent.
@@ -413,7 +426,8 @@ class LegalAgent:
         web = any(source.get("url") for _, source in chosen)
         system = prompts.ANSWER + (prompts.WEB_ANSWER if web else "")
         pieces = []
-        for piece in self._llm.stream(ask(system, "\n\n".join(filter(None, parts)), style)):
+        messages = ask(system, "\n\n".join(filter(None, parts)), style, language)
+        for piece in self._llm.stream(messages):
             pieces.append(piece)
             on_piece(piece)
         return "".join(pieces)
@@ -422,7 +436,7 @@ class LegalAgent:
         answer, citations = check_citations(state["answer"], state["sources"])
         notes = list(state["notes"])
         used_search = any(not r["text"] and not r["error"] for r in state["results"])
-        if used_search and not citations and answer != NOT_FOUND:
+        if used_search and not citations and answer != say(NOT_FOUND, state.get("language", "en")):
             notes.append("This answer has no citation, so check it against your documents.")
         return {"answer": answer, "citations": citations, "notes": notes}
 

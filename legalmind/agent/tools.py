@@ -4,6 +4,7 @@ import logging
 import re
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import asdict, dataclass
+from functools import partial
 from typing import Any, TypeVar
 
 from pydantic import BaseModel
@@ -20,6 +21,7 @@ from legalmind.agent.schemas import (
 )
 from legalmind.config import Settings
 from legalmind.errors import RequestError
+from legalmind.languages import Language, instruction, say
 from legalmind.library import Library
 from legalmind.llm.base import Message
 from legalmind.llm.gateway import LLMGateway, estimate_tokens
@@ -40,11 +42,17 @@ class ToolRequest:
     query: str
     document_ids: list[str]
     style: str = ""  # how to write for this reader
+    language: Language = "en"
 
 
-def ask(system: str, user: str, style: str = "") -> list[Message]:
-    system = f"{system}\n{style}" if style else system
+def ask(system: str, user: str, style: str = "", language: Language = "en") -> list[Message]:
+    system = "\n".join(filter(None, [system, style, instruction(language)]))
     return [{"role": "system", "content": system}, {"role": "user", "content": user}]
+
+
+def _table(columns: list[str], rows: list[str], language: Language) -> str:
+    names = " | ".join(say(column, language) for column in columns)
+    return "\n".join([f"| {names} |", "|" + "---|" * len(columns), *rows])
 
 
 def format_sources(numbered: Sequence[tuple[int, dict[str, Any]]]) -> str:
@@ -170,15 +178,18 @@ class Toolbox:
         sources, notes = self._sections(request)
         batches = self._batches(sources, notes)
         # A short document is summarised in one go, so its notes are already the final text.
-        style = request.style if len(batches) == 1 else ""
+        whole = len(batches) == 1
+        style, language = (request.style, request.language) if whole else ("", "en")
         parts = [
-            self._llm.complete(ask(prompts.SUMMARY_NOTES, format_sources(batch), style)).text
+            self._llm.complete(
+                ask(prompts.SUMMARY_NOTES, format_sources(batch), style, language)
+            ).text
             for batch in batches
         ]
         while len(parts) > 1:
             parts = [
                 self._llm.complete(
-                    ask(prompts.SUMMARY_MERGE, "\n\n".join(group), request.style)
+                    ask(prompts.SUMMARY_MERGE, "\n\n".join(group), request.style, request.language)
                 ).text
                 for group in self._groups(parts)
             ]
@@ -194,9 +205,9 @@ class Toolbox:
                 if number and key not in seen:
                     seen.add(key)
                     rows.append(f"| {_cell(item.label)} | {_cell(item.value)} | [S{number}] |")
-        text = "Nothing matching this request was found."
+        text = say("Nothing matching this request was found.", request.language)
         if rows:
-            text = "\n".join(["| Item | Value | Source |", "|---|---|---|", *rows])
+            text = _table(["Item", "Value", "Source"], rows, request.language)
         return ToolOutput(text=text, sources=sources, notes=notes)
 
     def identify_clauses(self, request: ToolRequest) -> ToolOutput:
@@ -206,10 +217,9 @@ class Toolbox:
             f"| “{_cell(clause.quote)}” | [S{number}] |"
             for number, clause in self._clauses(sources, notes, request)
         ]
-        text = "No clauses were found."
+        text = say("No clauses were found.", request.language)
         if rows:
-            header = ["| Clause | Meaning | Text | Source |", "|---|---|---|---|"]
-            text = "\n".join([*header, *sorted(rows)])
+            text = _table(["Clause", "Meaning", "Text", "Source"], sorted(rows), request.language)
         return ToolOutput(text=text, sources=sources, notes=notes)
 
     def identify_risks(self, request: ToolRequest) -> ToolOutput:
@@ -221,12 +231,14 @@ class Toolbox:
                 if number:
                     found.append((SEVERITY_ORDER[risk.severity], number, risk))
         found.sort(key=lambda item: item[:2])
+        word = partial(say, language=request.language)
         lines = [
-            f"- **{risk.severity.title()}: {risk.title}** [S{number}]\n"
-            f"  - Why: {risk.reason}\n  - Text: “{risk.quote}”\n  - Consider: {risk.suggestion}"
+            f"- **{word(risk.severity.title())}: {risk.title}** [S{number}]\n"
+            f"  - {word('Why')}: {risk.reason}\n  - {word('Text')}: “{risk.quote}”\n"
+            f"  - {word('Consider')}: {risk.suggestion}"
             for _, number, risk in found
         ]
-        text = "\n".join(lines) or "No risky terms were identified in the text."
+        text = "\n".join(lines) or word("No risky terms were identified in the text.")
         return ToolOutput(text=text, sources=sources, notes=notes)
 
     def compare(self, request: ToolRequest) -> ToolOutput:
@@ -248,7 +260,7 @@ class Toolbox:
             ]
             blocks.append(f"Document: {part[0]['filename']}\n" + ("\n".join(lines) or "None"))
         user = f"Request: {request.query}\n\n" + "\n\n".join(blocks)
-        text = self._llm.complete(ask(prompts.COMPARE, user, request.style)).text
+        text = self._llm.complete(ask(prompts.COMPARE, user, request.style, request.language)).text
         return ToolOutput(text=text, sources=sources, notes=notes)
 
     def analyse_contract(self, request: ToolRequest) -> ToolOutput:
@@ -257,6 +269,7 @@ class Toolbox:
             "Parties, effective date, term, renewal, notice periods, fees, liability cap, "
             "governing law",
             request.document_ids,
+            language=request.language,
         )
         # All three read the same sections, so their source numbers agree.
         parts = [
@@ -265,7 +278,9 @@ class Toolbox:
             ("Clauses", self.identify_clauses(request)),
         ]
         return ToolOutput(
-            text="\n\n".join(f"### {title}\n\n{output.text}" for title, output in parts),
+            text="\n\n".join(
+                f"### {say(title, request.language)}\n\n{output.text}" for title, output in parts
+            ),
             sources=parts[0][1].sources,
             notes=list(dict.fromkeys(note for _, output in parts for note in output.notes)),
         )
@@ -335,7 +350,7 @@ class Toolbox:
     ) -> Iterator[tuple[list[tuple[int, dict[str, Any]]], M]]:
         for batch in self._batches(sources, notes, offset):
             user = f"Request: {request.query}\n\n{format_sources(batch)}"
-            yield batch, self._llm.structured(ask(prompt, user), schema)
+            yield batch, self._llm.structured(ask(prompt, user, language=request.language), schema)
 
     def _clauses(
         self,

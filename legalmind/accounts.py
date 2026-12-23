@@ -21,6 +21,7 @@ from pymongo.errors import DuplicateKeyError
 from legalmind.config import Settings
 from legalmind.db import Db, as_utc, now
 from legalmind.errors import AuthError, ConflictError, RequestError
+from legalmind.languages import Language
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +37,7 @@ class User:
     name: str = ""
     role: Role | None = None  # None until the first-time setup is finished
     created_at: datetime | None = None
+    language: Language = "en"
 
 
 @dataclass(frozen=True)
@@ -58,6 +60,7 @@ def _user(row: dict[str, Any], session_id: str) -> User:
         row.get("name", ""),
         row.get("role"),
         row.get("created_at"),
+        row.get("language", "en"),
     )
 
 

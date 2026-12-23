@@ -48,6 +48,8 @@ that step's number in `depends_on`. Steps are numbered from 1.
 `steps` is empty and `reply` ends with a question mark.
 - A question that has an answer, such as how, when, whether or how much, needs legal_qa, also \
 when it is about costs, risks or duties.
+- Write every `query` in English, whatever language the user writes in, because the search is \
+in English. Write `reply` in the user's language.
 - You have not read the documents, so never state in `reply` what they say. Every question about \
 them needs a step, also a follow-up question.
 - Use the conversation only to understand what the user means.

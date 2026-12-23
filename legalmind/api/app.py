@@ -35,6 +35,7 @@ from legalmind.api.limits import BodyLimit, RateLimiter
 from legalmind.api.web import add_web_app
 from legalmind.config import Settings, get_settings
 from legalmind.errors import AppError, AuthError
+from legalmind.languages import language_of
 from legalmind.logs import configure_logging, get_request_id, new_request_id
 from legalmind.metrics import REQUEST_SECONDS
 from legalmind.services import Services
@@ -116,7 +117,12 @@ def logout(services: ServicesDep, user: UserDep) -> None:
 
 def _profile(user: User) -> s.UserResponse:
     return s.UserResponse(
-        id=user.id, email=user.email, name=user.name, role=user.role, created_at=user.created_at
+        id=user.id,
+        email=user.email,
+        name=user.name,
+        role=user.role,
+        language=user.language,
+        created_at=user.created_at,
     )
 
 
@@ -330,7 +336,13 @@ def _stream(work: Callable[[Callable[[dict[str, Any]], None]], dict[str, Any]]) 
 def ask(body: s.ChatRequest, services: ServicesDep, user: UserDep) -> s.ChatResponse:
     ids = _chosen(services, user, body)
     result = services.chat.ask(
-        user.id, body.question, body.conversation_id, ids, web=body.web, style=_style(user)
+        user.id,
+        body.question,
+        body.conversation_id,
+        ids,
+        web=body.web,
+        style=_style(user),
+        language=language_of(body.question, user.language),
     )
     return s.ChatResponse(**result)
 
@@ -341,7 +353,14 @@ def ask_stream(body: s.ChatRequest, services: ServicesDep, user: UserDep) -> Res
     ids = _chosen(services, user, body)
     return _stream(
         lambda emit: services.chat.ask(
-            user.id, body.question, body.conversation_id, ids, emit, body.web, _style(user)
+            user.id,
+            body.question,
+            body.conversation_id,
+            ids,
+            emit,
+            body.web,
+            _style(user),
+            language_of(body.question, user.language),
         )
     )
 
@@ -357,7 +376,7 @@ def decide(
 @chat.post("/transcriptions", dependencies=[AiLimit])
 def transcribe(file: UploadFile, services: ServicesDep, user: UserDep) -> s.TranscriptionResponse:
     """Turn a spoken question into text. It is returned for checking, not answered."""
-    return s.TranscriptionResponse(text=services.speech.transcribe(file.file.read()))
+    return s.TranscriptionResponse(text=services.speech.transcribe(file.file.read(), user.language))
 
 
 @chat.get("/conversations")
@@ -389,7 +408,9 @@ def _run_tool(
     services: Services, user: User, tool: ToolName, query: str, ids: list[str]
 ) -> s.ToolResponse:
     step = PlanStep(tool=tool, query=query, documents=[], depends_on=[])
-    content, citations, notes = services.agent.run_tool(user.id, step, ids, _style(user))
+    content, citations, notes = services.agent.run_tool(
+        user.id, step, ids, _style(user), user.language
+    )
     return s.ToolResponse(
         content=content, citations=[s.Citation(**item) for item in citations], notes=notes
     )

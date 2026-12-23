@@ -61,10 +61,12 @@ class OpenAICompatibleProvider:
         except openai.OpenAIError as error:
             raise self._translate(error, model) from error
 
-    def transcribe(self, model: str, filename: str, audio: bytes) -> str:
+    def transcribe(
+        self, model: str, filename: str, audio: bytes, language: str | None = None
+    ) -> str:
         try:
             return self._client.audio.transcriptions.create(
-                model=model, file=(filename, audio)
+                model=model, file=(filename, audio), language=language or openai.omit
             ).text
         except openai.OpenAIError as error:
             raise self._translate(error, model) from error

@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints
 from legalmind.accounts import Role
 from legalmind.config import RetrievalMode
 from legalmind.ingestion.extract import FileType
+from legalmind.languages import Language
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)]
 Id = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{32}$")]
@@ -49,6 +50,7 @@ class UserResponse(BaseModel):
     email: str
     name: str = ""
     role: Role | None = None
+    language: Language = "en"
     created_at: datetime | None = None
 
 
@@ -63,6 +65,7 @@ class BrowserSession(BaseModel):
 class ProfileRequest(Body):
     name: Name | None = None
     role: Role | None = None
+    language: Language | None = None
 
 
 class PasswordChange(Body):

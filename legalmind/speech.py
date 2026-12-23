@@ -2,6 +2,7 @@
 
 from legalmind.config import Settings
 from legalmind.errors import ConfigurationError, FileTooLargeError, RequestError
+from legalmind.languages import Language
 from legalmind.llm import parse_route
 from legalmind.llm.openai_compatible import OpenAICompatibleProvider
 
@@ -30,7 +31,8 @@ class Speech:
         route = self._settings.speech_route
         return bool(route and parse_route(self._settings, route, "SPEECH_ROUTE")[2])
 
-    def transcribe(self, audio: bytes) -> str:
+    def transcribe(self, audio: bytes, language: Language = "en") -> str:
+        """English is not passed on, so another spoken language is still recognised."""
         limit = self._settings.max_audio_mb
         if len(audio) > limit * 1024 * 1024:
             raise FileTooLargeError(f"This recording is larger than the {limit} MB limit.")
@@ -43,7 +45,8 @@ class Speech:
         if not key:
             raise ConfigurationError(f"Voice questions need {name.upper()}_API_KEY.")
         provider = OpenAICompatibleProvider(name, key, url, self._settings.llm_timeout_seconds)
-        text = provider.transcribe(model, f"question.{extension}", audio).strip()
+        spoken = None if language == "en" else language
+        text = provider.transcribe(model, f"question.{extension}", audio, spoken).strip()
         if not text:
             raise RequestError("No speech was heard. Please try again.")
         return text

@@ -11,6 +11,7 @@ from legalmind.agent.tools import ask
 from legalmind.config import Settings
 from legalmind.db import Db, as_utc, now
 from legalmind.errors import LLMError, NotFoundError
+from legalmind.languages import Language
 from legalmind.llm.base import Message
 from legalmind.llm.gateway import LLMGateway, record_calls, total_usage
 
@@ -69,12 +70,13 @@ class Chat:
         emit: Emit = lambda event: None,
         web: bool = False,
         style: str = "",
+        language: Language = "en",
     ) -> dict[str, Any]:
         history = self._history(user_id, conversation_id) if conversation_id else []
         run_id = uuid.uuid4().hex
         with record_calls() as calls:
             state, pending = self._agent.start(
-                run_id, user_id, question, history, document_ids, emit, web, style
+                run_id, user_id, question, history, document_ids, emit, web, style, language
             )
         if conversation_id is None:
             conversation_id = uuid.uuid4().hex
