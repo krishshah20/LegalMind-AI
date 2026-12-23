@@ -66,6 +66,7 @@ Move document processing to a job queue, share rate limits through Redis, store 
 | The page showed a stray "None" although every test passed | Automated tests check what you thought of. Looking at the real page finds the rest |
 | Wider sections made my pipeline look better than it was | Added a baseline with the same amount of text, so the comparison is fair |
 | On real Atlas, a document said "ready" about 12 seconds before search could find it | The indexes update after the write. Processing now waits until both indexes show every section |
+| With the real model, correct answers sometimes had no citations | The model wrote 【S1】 instead of [S1]. My stand-in AI could never have shown that, so tests on the real services matter |
 | Half of the database connections failed with a TLS alert | Every node failed at random, and my public address kept changing between two values. Only one was allowed |
 
 ## Why is the fine-tuned model not in the application?

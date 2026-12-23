@@ -23,6 +23,8 @@ from legalmind.llm.gateway import LLMGateway, estimate_tokens
 logger = logging.getLogger(__name__)
 
 MARKER = re.compile(r"\[S(\d+)\]")
+# Some models, such as gpt-oss, use their own brackets and may add line numbers: 【S1†L2-L4】.
+WIDE_MARKER = re.compile(r"【(\s*S\d+[^】]*)】")
 MARKER_GROUP = re.compile(r"\[(S\d+(?:\s*[,;]\s*S\d+)+)\]")
 MAX_LISTED_DOCUMENTS = 40
 MAX_PLAN_ATTEMPTS = 2
@@ -383,7 +385,10 @@ class LegalAgent:
 
 
 def _split_groups(text: str) -> str:
-    """[S1, S2] becomes [S1][S2]."""
+    """[S1, S2] and 【S1, S2】 become [S1][S2]."""
+    text = WIDE_MARKER.sub(
+        lambda m: "".join(f"[{part}]" for part in re.findall(r"\bS\d+\b", m[1])), text
+    )
     return MARKER_GROUP.sub(
         lambda m: "".join(f"[{part.strip()}]" for part in re.split(r"[,;]", m[1])), text
     )

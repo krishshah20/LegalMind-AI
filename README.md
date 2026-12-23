@@ -77,7 +77,7 @@ This runs formatting, lint, type checks and all tests that need no credentials. 
 | Embedding, reranking and OCR models | Tested with the real models |
 | Retrieval benchmark | [Measured on real contracts](docs/EVALUATION_REPORT.md) |
 | MongoDB Atlas | Tested live: upload, both search indexes and separation between accounts |
-| Real AI provider | **Not tested yet**. 5 of the 6 live tests need an AI key |
+| Real AI provider | All 6 live tests pass with Groq and Atlas: questions with follow-ups, missing information, comparison, summary, extraction, search across documents, account separation and approved deletion |
 | Answer quality | Benchmark written and tested with a stand-in AI. **Not measured yet**, it needs an AI key: `python -m evaluation.answer_benchmark` |
 | Docker | Images are built by CI. The full Compose setup is **not tested yet** |
 | Voice questions | Built, tested with stand-ins |

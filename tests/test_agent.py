@@ -300,3 +300,13 @@ def test_citation_and_quote_checks():
     numbered = list(enumerate(sources, 1))
     assert find_quote('the "fee"  is 5', 2, numbered) == 1
     assert find_quote("the fee is 6", 1, numbered) == 0
+
+
+def test_reads_the_citation_style_of_gpt_oss():
+    sources = [
+        {"document_id": n, "filename": n, "page_start": 1, "page_end": 1, "text": n}
+        for n in ("lease", "nda")
+    ]
+    text, cited = check_citations("A【S2】. B【S1†L2-L4】. C【S1, S2】. D【S9】. 【note】", sources)
+    assert text == "A[S2]. B[S1]. C[S1][S2]. D. 【note】"
+    assert [c["document_id"] for c in cited] == ["nda", "lease"]

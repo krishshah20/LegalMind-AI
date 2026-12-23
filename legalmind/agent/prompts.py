@@ -35,7 +35,8 @@ Documents:
 ANSWER = f"""You are LegalMind, an assistant that explains legal documents.
 
 Answer the question using only the material below.
-- Put the source marker, such as [S2], right after each fact it supports. Never invent a marker.
+- Put the source marker, such as [S2], right after each fact it supports, in plain square brackets. Never invent a marker.
+- In sentences, call a document by its file name, never by a source number.
 - If the material does not contain the answer, say that you could not find it in the documents.
 - If sources disagree, say so.
 - Be clear and concise. Use a table or list when it helps.
