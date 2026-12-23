@@ -22,3 +22,17 @@ jobs:
       - run: pip install -r requirements-dev.txt
       # No secrets: live tests are excluded, and paid services are replaced by local fakes.
       - run: python check.py
+
+  images:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        target: [api, ui]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --target ${{ matrix.target }} --tag legalmind-${{ matrix.target }} .
+      - if: matrix.target == 'api'
+        name: The image starts its own code
+        run: docker run --rm legalmind-api python -c "import legalmind.api.app, rapidocr_onnxruntime"

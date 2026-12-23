@@ -2,7 +2,7 @@
 
 An agent that reads legal documents, compares contracts and cites the page behind every answer.
 
-> **Status:** in development. The backend works against local stand-ins for the AI provider and database. It has not been run against the real services yet. See [Status](#status).
+> **Status:** in development. Everything below is built and tested with local stand-ins for the AI provider and database. It has not been run against the real services yet. See [Status](#status).
 
 ## What it does
 
@@ -15,7 +15,7 @@ An agent that reads legal documents, compares contracts and cites the page behin
 
 ```mermaid
 flowchart LR
-    C[Client] -->|JWT| API[FastAPI]
+    C[Streamlit interface] -->|JWT, SSE| API[FastAPI]
     API --> AG[LangGraph agent]
     API --> IN[Ingestion<br/>extract, OCR, chunk, embed]
     AG --> T[Legal tools]
@@ -37,8 +37,19 @@ python -m venv .venv
 pip install -r requirements-dev.txt
 python -m legalmind setup    # creates .env, then fill in MONGODB_URI and a key
 python -m legalmind check    # tests both connections
-python -m legalmind serve    # http://127.0.0.1:8000/docs
+python -m legalmind serve    # the API, http://127.0.0.1:8000/docs
 ```
+
+In a second terminal, start the interface:
+
+```powershell
+.venv\Scripts\activate
+streamlit run ui/app.py      # http://localhost:8501
+```
+
+To look around without any keys, run `python -m tests.demo_server` instead of `serve`. Search and text recognition are real there, but answers are canned and nothing is kept.
+
+Docker is covered in the [deployment guide](docs/DEPLOYMENT.md).
 
 Models are set in one line of `.env`, in the order they are tried:
 
@@ -56,15 +67,24 @@ python check.py
 
 This runs formatting, lint, type checks and all tests that need no credentials. The AI provider is a local HTTP server, MongoDB is `mongomock`, and the embedding, reranking and OCR models are small stand-ins.
 
+`pytest -m models` tests the real embedding, reranking and OCR models. `python -m evaluation.retrieval_benchmark` compares the search pipelines on real contracts.
+
 ## Status
 
 | Part | State |
 |---|---|
-| Accounts, ingestion, retrieval, agent, API | Built, tested with stand-ins |
+| Accounts, ingestion, retrieval, agent, API, interface | Built, tested with stand-ins |
+| Embedding, reranking and OCR models | Tested with the real models |
+| Retrieval benchmark | [Measured on real contracts](docs/EVALUATION_REPORT.md) |
 | Real AI provider and MongoDB Atlas | **Not tested yet** |
-| Web interface | Not started |
-| Retrieval benchmark | Not started |
-| Docker | Not started |
+| Answer quality | **Not measured yet** |
+| Docker | Images are built by CI. The full Compose setup is **not tested yet** |
 | Voice input, fine-tuning experiment | Not started |
+
+## Documents
+
+- [Architecture and decisions](docs/ARCHITECTURE.md)
+- [Evaluation report](docs/EVALUATION_REPORT.md)
+- [Deployment](docs/DEPLOYMENT.md)
 
 LegalMind explains what documents say. It is not legal advice.

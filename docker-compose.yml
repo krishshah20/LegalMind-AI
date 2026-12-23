@@ -1,0 +1,31 @@
+# docker compose up --build                          uses MONGODB_URI from .env
+# docker compose --profile local-db up --build       also starts a local MongoDB, see docs/DEPLOYMENT.md
+#
+# Ports are published on this computer only. Put a proxy with HTTPS in front to go further.
+services:
+  api:
+    build: { context: ., target: api }
+    env_file: .env
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: ["app-data:/app/data"]
+    restart: unless-stopped
+
+  ui:
+    build: { context: ., target: ui }
+    environment:
+      LEGALMIND_API_URL: http://api:8000
+    ports: ["127.0.0.1:8501:8501"]
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
+  # MongoDB with Atlas Search and Vector Search, for development.
+  mongo:
+    image: mongodb/mongodb-atlas-local:8.0
+    profiles: ["local-db"]
+    hostname: mongo
+    volumes: ["mongo-data:/data/db"]
+
+volumes:
+  app-data:
+  mongo-data:
