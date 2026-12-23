@@ -1,0 +1,42 @@
+[project]
+name = "legalmind-ai"
+version = "0.1.0"
+description = "Agentic AI that reads legal documents, compares contracts and cites its sources"
+requires-python = ">=3.11,<3.14"
+readme = "README.md"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-m 'not live and not models' --strict-markers"
+markers = [
+    "live: uses the real AI provider and MongoDB from .env",
+    "models: downloads and runs the real embedding, reranking and OCR models",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "S", "LOG", "G"]
+ignore = [
+    "E501", # the formatter handles code, long prompts and messages stay whole
+    "S311", # random is used for retry jitter, not for security
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106"]
+"legalmind/llm/gateway.py" = ["S101"]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["legalmind"]
+check_untyped_defs = true
+disallow_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+
+[[tool.mypy.overrides]]
+module = ["rank_bm25.*", "rapidocr_onnxruntime.*", "pypdfium2.*", "fastembed.*", "docx.*"]
+ignore_missing_imports = true

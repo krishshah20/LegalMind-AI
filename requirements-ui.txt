@@ -1,0 +1,3 @@
+# The web interface. It only talks to the API.
+streamlit==1.69.0
+httpx==0.29.0

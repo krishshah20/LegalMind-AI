@@ -1,0 +1,70 @@
+# LegalMind AI
+
+An agent that reads legal documents, compares contracts and cites the page behind every answer.
+
+> **Status:** in development. The backend works against local stand-ins for the AI provider and database. It has not been run against the real services yet. See [Status](#status).
+
+## What it does
+
+- **Reads** PDF, scanned PDF, images, DOCX and TXT. Pages without text go through OCR.
+- **Searches** with vectors and BM25 together, merges both with Reciprocal Rank Fusion, then reranks with a cross-encoder.
+- **Plans** each request with LangGraph: questions, research, summaries, comparisons, extraction, clauses, risks and full contract reviews, chained when needed.
+- **Checks itself.** Citations that point nowhere are removed. Extracted items whose quote is not in the document are dropped.
+- **Asks first.** Deleting a document pauses the agent until you approve.
+- **Keeps users apart.** Every query is limited to the logged-in user's documents.
+
+```mermaid
+flowchart LR
+    C[Client] -->|JWT| API[FastAPI]
+    API --> AG[LangGraph agent]
+    API --> IN[Ingestion<br/>extract, OCR, chunk, embed]
+    AG --> T[Legal tools]
+    T --> R[Retrieval<br/>dense + BM25, RRF, rerank]
+    AG --> G[Model gateway<br/>retry, fallback, usage]
+    T --> G
+    G --> P[Groq, Gemini, OpenAI or Ollama]
+    R --> M[(MongoDB)]
+    IN --> M
+```
+
+## Run it
+
+You need Python 3.11, a [MongoDB Atlas](https://cloud.mongodb.com) connection string, and a key from [Groq](https://console.groq.com/keys) or [Gemini](https://aistudio.google.com/apikey).
+
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements-dev.txt
+python -m legalmind setup    # creates .env, then fill in MONGODB_URI and a key
+python -m legalmind check    # tests both connections
+python -m legalmind serve    # http://127.0.0.1:8000/docs
+```
+
+Models are set in one line of `.env`, in the order they are tried:
+
+```
+LLM_ROUTES=groq:openai/gpt-oss-120b,groq:openai/gpt-oss-20b,gemini:gemini-flash-latest
+```
+
+Providers without a key are skipped. A fallback is used only when a model is unavailable, never because an answer looks poor, and the reply names the model that wrote it.
+
+## Test it
+
+```powershell
+python check.py
+```
+
+This runs formatting, lint, type checks and all tests that need no credentials. The AI provider is a local HTTP server, MongoDB is `mongomock`, and the embedding, reranking and OCR models are small stand-ins.
+
+## Status
+
+| Part | State |
+|---|---|
+| Accounts, ingestion, retrieval, agent, API | Built, tested with stand-ins |
+| Real AI provider and MongoDB Atlas | **Not tested yet** |
+| Web interface | Not started |
+| Retrieval benchmark | Not started |
+| Docker | Not started |
+| Voice input, fine-tuning experiment | Not started |
+
+LegalMind explains what documents say. It is not legal advice.

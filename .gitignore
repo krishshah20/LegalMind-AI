@@ -1,0 +1,25 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# User data and local databases
+data/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Evaluation raw output and model checkpoints
+evaluation/runs/
+finetuning/output/
+
+# Editor and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

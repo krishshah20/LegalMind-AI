@@ -1,0 +1,107 @@
+"""Builds every service once and connects them. Tests pass their own parts."""
+
+import logging
+import threading
+import time
+from typing import Any
+
+from langgraph.checkpoint.base import BaseCheckpointSaver
+from pymongo.errors import PyMongoError
+
+from legalmind.accounts import Accounts
+from legalmind.agent.graph import LegalAgent
+from legalmind.agent.tools import Toolbox
+from legalmind.chat import Chat
+from legalmind.config import Settings
+from legalmind.db import Db, connect, ensure_indexes, ensure_search_indexes
+from legalmind.errors import AppError
+from legalmind.ingestion.extract import Ocr
+from legalmind.ingestion.ocr import OcrEngine
+from legalmind.library import Library
+from legalmind.llm import build_gateway
+from legalmind.retrieval.local_models import CrossEncoderReranker, FastEmbedder
+from legalmind.retrieval.models import Embedder, Reranker
+from legalmind.retrieval.pipeline import RetrievalPipeline
+from legalmind.retrieval.retrievers import build_retrievers
+
+logger = logging.getLogger(__name__)
+
+READINESS_CACHE_SECONDS = 30
+
+
+class Services:
+    def __init__(
+        self,
+        settings: Settings,
+        *,
+        db: Db | None = None,
+        embedder: Embedder | None = None,
+        reranker: Reranker | None = None,
+        ocr: Ocr | None = None,
+        checkpointer: BaseCheckpointSaver[Any] | None = None,
+    ):
+        self.settings = settings
+        self.db = db if db is not None else connect(settings)
+        self.llm = build_gateway(settings)
+        embedder = embedder or FastEmbedder(settings.embedding_model)
+        self.accounts = Accounts(self.db, settings)
+        self.library = Library(self.db, embedder, ocr or OcrEngine(), settings)
+        self.retrieval = RetrievalPipeline(
+            self.db,
+            *build_retrievers(self.db, embedder, settings),
+            reranker or CrossEncoderReranker(settings.reranker_model),
+            settings,
+        )
+        self._toolbox = Toolbox(self.library, self.retrieval, self.llm, settings)
+        self._checkpointer = checkpointer
+        self._prepared = False
+        self._lock = threading.Lock()
+        self._readiness: tuple[float, dict[str, Any]] | None = None
+        self.agent: LegalAgent
+        self.chat: Chat
+
+    def prepare(self) -> None:
+        """Create indexes on first use. Retried by the next request if the database was down."""
+        if self._prepared:
+            return
+        with self._lock:
+            if self._prepared:
+                return
+            ensure_indexes(self.db)
+            if self.settings.search_backend == "atlas":
+                try:
+                    created = ensure_search_indexes(self.db, self.settings)
+                    if created:
+                        logger.info("Creating search indexes", extra={"indexes": created})
+                except PyMongoError:
+                    # Not every user may create indexes, and accounts still work without them.
+                    logger.exception(
+                        "Search indexes could not be created. Without Atlas, set SEARCH_BACKEND=local."
+                    )
+            if self._checkpointer is None:
+                from langgraph.checkpoint.mongodb import MongoDBSaver
+
+                self._checkpointer = MongoDBSaver(self.db.client, self.settings.database_name)
+            self.agent = LegalAgent(
+                self.library, self._toolbox, self.llm, self._checkpointer, self.settings
+            )
+            self.chat = Chat(self.db, self.agent, self.llm, self.settings)
+            self._prepared = True
+
+    def readiness(self) -> dict[str, Any]:
+        """Checks the database and models. Cached, so checks do not use up quota."""
+        if self._readiness and time.monotonic() - self._readiness[0] < READINESS_CACHE_SECONDS:
+            return self._readiness[1]
+        result: dict[str, Any] = {"database": False, "models": {}}
+        try:
+            self.db.client.admin.command("ping")
+            result["database"] = True
+        except PyMongoError:
+            logger.warning("Readiness: the database is not reachable")
+        try:
+            result["models"] = self.llm.availability()
+        except AppError as error:
+            logger.warning("Readiness: models", extra={"error": type(error).__name__})
+        result["ready"] = result["database"] and any(result["models"].values())
+        self._readiness = (time.monotonic(), result)
+        return result

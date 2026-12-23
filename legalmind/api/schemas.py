@@ -1,0 +1,157 @@
+"""Request and response bodies."""
+
+from datetime import datetime
+from typing import Annotated, Any, Literal
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints
+
+from legalmind.config import RetrievalMode
+
+Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)]
+Id = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{32}$")]
+Ids = Annotated[list[Id], Field(max_length=100)]
+
+
+class Body(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class Credentials(Body):
+    email: EmailStr
+    # The upper limit keeps hashing cost bounded.
+    password: str = Field(min_length=10, max_length=128)
+
+
+class LoginRequest(Body):
+    email: EmailStr
+    password: str = Field(min_length=1, max_length=128)
+
+
+class RefreshRequest(Body):
+    refresh_token: str = Field(min_length=1, max_length=200)
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    refresh_token: str
+    token_type: Literal["bearer"] = "bearer"  # noqa: S105
+    expires_in: int
+
+
+class UserResponse(BaseModel):
+    id: str
+    email: str
+
+
+class DocumentResponse(BaseModel):
+    id: str
+    filename: str
+    file_type: str
+    size: int
+    status: Literal["processing", "ready", "failed"]
+    error: str | None
+    warnings: list[str]
+    pages: int
+    ocr_pages: int
+    chunks: int
+    created_at: datetime
+
+    @classmethod
+    def of(cls, row: dict[str, Any]) -> "DocumentResponse":
+        return cls(**{"ocr_pages": 0, **row, "id": row["_id"]})
+
+
+class Citation(BaseModel):
+    marker: str
+    document_id: str
+    filename: str
+    page_start: int
+    page_end: int
+    text: str
+
+
+class ChatRequest(Body):
+    question: Text
+    conversation_id: Id | None = None
+    document_ids: Ids = []
+
+
+class ApprovalRequest(Body):
+    approved: bool
+
+
+class ChatResponse(BaseModel):
+    conversation_id: str
+    approval_id: str | None
+    content: str
+    citations: list[Citation]
+    notes: list[str]
+    tools: list[str]
+    model: str | None
+    used_fallback: bool
+    input_tokens: int
+    output_tokens: int
+
+
+class ConversationResponse(BaseModel):
+    id: str
+    title: str
+    created_at: datetime
+    updated_at: datetime
+
+
+class MessageResponse(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str
+    created_at: datetime
+    citations: list[Citation] = []
+    notes: list[str] = []
+    tools: list[str] = []
+    model: str | None = None
+    used_fallback: bool = False
+
+
+class DocumentRequest(Body):
+    document_id: Id
+
+
+class ComparisonRequest(Body):
+    document_ids: Annotated[list[Id], Field(min_length=2, max_length=2)]
+    focus: Text = "Compare these documents."
+
+
+class ExtractionRequest(DocumentRequest):
+    query: Text
+
+
+class SearchRequest(Body):
+    query: Text
+    document_ids: Ids = []
+
+
+class ToolResponse(BaseModel):
+    content: str
+    citations: list[Citation]
+    notes: list[str]
+
+
+class DiagnosticsRequest(SearchRequest):
+    mode: RetrievalMode | None = None
+    top_k: int | None = Field(default=None, ge=1, le=20)
+
+
+class DiagnosticChunk(BaseModel):
+    document_id: str
+    filename: str
+    page_start: int
+    page_end: int
+    text: str
+    score: float
+    stages: dict[str, float]
+
+
+class DiagnosticsResponse(BaseModel):
+    mode: str
+    seconds: dict[str, float]
+    skipped: list[str]
+    chunks: list[DiagnosticChunk]

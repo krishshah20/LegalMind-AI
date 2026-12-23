@@ -1,0 +1,92 @@
+"""All settings, read once from the environment and `.env`."""
+
+from functools import lru_cache
+from typing import Literal
+
+from pydantic import Field, SecretStr, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+RetrievalMode = Literal["dense", "bm25", "hybrid_weighted", "hybrid_rrf", "hybrid_rrf_rerank"]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    app_env: Literal["development", "production"] = "development"
+
+    # Language models, in the order they are tried. Providers without a key are skipped.
+    llm_routes: str = "groq:openai/gpt-oss-120b,groq:openai/gpt-oss-20b,gemini:gemini-flash-latest"
+    groq_api_key: SecretStr = SecretStr("")
+    gemini_api_key: SecretStr = SecretStr("")
+    openai_api_key: SecretStr = SecretStr("")
+    groq_base_url: str = "https://api.groq.com/openai/v1"
+    gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai/"
+    openai_base_url: str = "https://api.openai.com/v1"
+    ollama_base_url: str = "http://localhost:11434/v1"
+    llm_timeout_seconds: float = Field(default=60, gt=0)
+    llm_max_retries: int = Field(default=2, ge=0, le=10)
+    llm_backoff_seconds: float = Field(default=1, ge=0)
+    llm_max_wait_seconds: float = Field(default=20, ge=0)
+    llm_max_input_tokens: int = Field(default=30_000, gt=0)
+
+    # Database
+    mongodb_uri: SecretStr = SecretStr("")
+    database_name: str = "legalmind"
+    # "atlas" uses Atlas Search indexes. "local" searches in Python on any MongoDB.
+    search_backend: Literal["atlas", "local"] = "atlas"
+    vector_index_name: str = "chunk_vectors"
+    text_index_name: str = "chunk_text"
+
+    # Accounts
+    jwt_secret: SecretStr = SecretStr("")
+    access_token_minutes: int = Field(default=15, gt=0)
+    refresh_token_days: int = Field(default=14, gt=0)
+    auth_requests_per_minute: int = Field(default=10, gt=0)
+    requests_per_minute: int = Field(default=120, gt=0)
+    ai_requests_per_minute: int = Field(default=20, gt=0)
+
+    # Uploads
+    upload_dir: str = "data/uploads"
+    max_upload_mb: int = Field(default=20, gt=0)
+    max_pages: int = Field(default=300, gt=0)
+    max_ocr_pages: int = Field(default=50, gt=0)
+    ocr_min_characters: int = Field(default=20, ge=0)
+
+    # Chunking, in characters. MiniLM reads about 256 tokens, so children stay below that.
+    parent_size: int = Field(default=2400, gt=0)
+    child_size: int = Field(default=800, gt=0)
+    child_overlap: int = Field(default=120, ge=0)
+
+    # Retrieval
+    embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    embedding_dimensions: int = Field(default=384, gt=0)
+    reranker_model: str = "Xenova/ms-marco-MiniLM-L-6-v2"
+    retrieval_mode: RetrievalMode = "hybrid_rrf_rerank"
+    candidate_count: int = Field(default=30, gt=0)
+    top_k: int = Field(default=5, gt=0)
+    rrf_k: int = Field(default=60, gt=0)
+    dense_weight: float = Field(default=0.6, ge=0, le=1)
+
+    # Agent
+    max_plan_steps: int = Field(default=5, gt=0)
+    step_retries: int = Field(default=1, ge=0)
+    tool_batch_tokens: int = Field(default=4000, gt=0)
+    max_tool_batches: int = Field(default=12, gt=0)
+    history_messages: int = Field(default=8, gt=0)
+    approval_minutes: int = Field(default=30, gt=0)
+
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+    log_format: Literal["text", "json"] = "text"
+
+    @model_validator(mode="after")
+    def check(self) -> "Settings":
+        if self.child_overlap >= self.child_size or self.child_size > self.parent_size:
+            raise ValueError("Sizes must satisfy CHILD_OVERLAP < CHILD_SIZE <= PARENT_SIZE.")
+        if self.app_env == "production" and len(self.jwt_secret.get_secret_value()) < 32:
+            raise ValueError("JWT_SECRET must have at least 32 characters in production.")
+        return self
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    return Settings()
