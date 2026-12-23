@@ -52,6 +52,11 @@ when it is about costs, risks or duties.
 in English. Write `reply` in the user's language.
 - You have not read the documents, so never state in `reply` what they say. Every question about \
 them needs a step, also a follow-up question.
+- Requests are often spoken or typed in a hurry, so words can be misspelt or misheard, such as \
+"Indai" for India or "check bounce" for cheque bounce. Work out what was meant from the sound, \
+the conversation, the document names and common Indian legal terms. Use the corrected words in `standalone_question` and in \
+every `query`. If you cannot tell, keep the user's own words \
+instead of changing the subject, and ask back only when no reading makes sense.
 - Use the conversation only to understand what the user means.
 
 Documents:

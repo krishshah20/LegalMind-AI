@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { api, message } from '../lib/api'
 import { count } from '../lib/format'
 import { LANGUAGES, useWords, type Language } from '../lib/language'
+import { clearSpeech } from '../lib/recording'
 import { useSession, useUser, useWorkspace } from '../lib/store'
 import type { User } from '../lib/types'
 import { Button, DocIcon, Modal, Spinner, useNotify } from './kit'
@@ -141,6 +142,8 @@ function LanguageSwitch() {
 }
 
 /** The text goes into the question box to be checked. It is never sent by itself. */
+const LONGEST_QUESTION = 120_000
+
 function Voice({ onText, disabled }: { onText: (text: string) => void; disabled: boolean }) {
   const [state, setState] = useState<'idle' | 'recording' | 'reading'>('idle')
   const recorder = useRef<MediaRecorder | null>(null)
@@ -151,7 +154,7 @@ function Voice({ onText, disabled }: { onText: (text: string) => void; disabled:
   const start = async () => {
     let media: MediaStream
     try {
-      media = await navigator.mediaDevices.getUserMedia({ audio: true })
+      media = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
     } catch {
       return notify('The microphone is not available. Allow it for this page in your browser.', 'error')
     }
@@ -163,7 +166,7 @@ function Voice({ onText, disabled }: { onText: (text: string) => void; disabled:
       setState('reading')
       try {
         const form = new FormData()
-        form.append('file', new Blob(parts, { type: active.mimeType }), 'question')
+        form.append('file', await clearSpeech(new Blob(parts, { type: active.mimeType })), 'question')
         onText((await api<{ text: string }>('POST', '/transcriptions', form)).text)
       } catch (error) {
         notify(message(error), 'error')
@@ -173,8 +176,11 @@ function Voice({ onText, disabled }: { onText: (text: string) => void; disabled:
     }
     active.start()
     setState('recording')
+    setTimeout(() => active.state === 'recording' && active.stop(), LONGEST_QUESTION)
   }
-  if (state === 'recording') return <Button look="danger" icon={Square} onClick={() => recorder.current?.stop()}>{t('Stop recording')}</Button>
+  // People press stop while still saying the last word.
+  const stop = () => setTimeout(() => recorder.current?.state === 'recording' && recorder.current.stop(), 400)
+  if (state === 'recording') return <Button look="danger" icon={Square} onClick={stop}>{t('Stop recording')}</Button>
   return (
     <button type="button" className="btn btn-quiet btn-icon" aria-label={t('Ask by voice')} title={t('Ask by voice')} disabled={disabled || state === 'reading'} onClick={start}>
       {state === 'reading' ? <Spinner /> : <Mic size={18} aria-hidden="true" />}

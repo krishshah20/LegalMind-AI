@@ -286,7 +286,7 @@ def test_language_changes_screens_answers_and_reading(page, ai):
     page.get_by_role("button", name="Ask", exact=True).click()
     expect(page.get_by_text("60 દિવસની લેખિત નોટિસ")).to_be_visible()
     page.get_by_role("button", name="सुनें").last.click()
-    expect(page.get_by_text("This device has no ગુજરાતી voice")).to_be_visible()
+    expect(page.get_by_text("No voice is available right now")).to_be_visible()
 
 
 def test_deleting_needs_a_yes_and_survives_a_reload(page):

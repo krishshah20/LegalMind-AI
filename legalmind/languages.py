@@ -15,6 +15,7 @@ SCRIPTS: dict[Language, re.Pattern[str]] = {
 WORDS: dict[Language, dict[str, str]] = {
     "hi": {
         "I could not find this in your documents.": "मुझे यह आपके दस्तावेज़ों में नहीं मिला।",
+        "For a question about the law in general, turn on Web below the question box.": "कानून के बारे में आम सवाल के लिए, सवाल के बॉक्स के नीचे वेब चालू करें।",
         "Nothing matching this request was found.": "इससे मेल खाने वाली कोई जानकारी नहीं मिली।",
         "No clauses were found.": "कोई खंड नहीं मिला।",
         "No risky terms were identified in the text.": "इस पाठ में कोई जोखिम वाली शर्त नहीं पहचानी गई।",
@@ -35,6 +36,7 @@ WORDS: dict[Language, dict[str, str]] = {
     },
     "gu": {
         "I could not find this in your documents.": "મને આ તમારા દસ્તાવેજોમાં મળ્યું નથી.",
+        "For a question about the law in general, turn on Web below the question box.": "કાયદા વિશેના સામાન્ય સવાલ માટે, સવાલના બોક્સની નીચે વેબ ચાલુ કરો.",
         "Nothing matching this request was found.": "આને મળતી કોઈ માહિતી મળી નથી.",
         "No clauses were found.": "કોઈ કલમ મળી નથી.",
         "No risky terms were identified in the text.": "આ લખાણમાં કોઈ જોખમી શરત ઓળખાઈ નથી.",

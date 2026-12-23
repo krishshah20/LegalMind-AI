@@ -12,7 +12,7 @@
 | `legalmind/agent` | Plan, tools, approval, citations |
 | `legalmind/chat.py` | Conversations and history |
 | `legalmind/llm` | Model gateway and providers |
-| `legalmind/speech.py` | Voice questions, optional |
+| `legalmind/speech.py` | Voice questions and reading answers aloud, optional |
 | `legalmind/vision.py` | Photo descriptions, optional |
 | `legalmind/websearch.py` | Web search, optional |
 | `legalmind/services.py` | Builds everything once and connects it |

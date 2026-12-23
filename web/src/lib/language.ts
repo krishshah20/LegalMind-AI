@@ -1,4 +1,5 @@
 import { useCallback } from 'react'
+import { soundOf } from './api'
 import { useUser } from './store'
 
 export type Language = 'en' | 'hi' | 'gu'
@@ -55,27 +56,93 @@ export const languageOf = (text: string): Language => {
 }
 
 const voices = () => new Promise<SpeechSynthesisVoice[]>((done) => {
+  if (!('speechSynthesis' in window)) return done([])
   const ready = speechSynthesis.getVoices()
   if (ready.length) return done(ready)
   const finish = () => done(speechSynthesis.getVoices())
   speechSynthesis.addEventListener('voiceschanged', finish, { once: true })
-  setTimeout(finish, 1500)
+  setTimeout(finish, 700)
 })
 
-/** Reads sentence by sentence, because browsers cut off long speech. False if there is no voice for it. */
-export async function readAloud(text: string, onEnd: () => void): Promise<boolean> {
-  const language = languageOf(text)
-  const voice = (await voices()).find((item) => item.lang.toLowerCase().startsWith(language))
-  if (!voice && language !== 'en') return false
+let stop = () => {}
+export const stopReading = () => stop()
+
+/** Uses a voice on the device if it has one for the language, and the server's voice if not. */
+export async function readAloud(text: string, onEnd: () => void): Promise<void> {
+  stop()
+  // Browsers only allow sound that starts from a click, so this comes before any waiting.
+  const context = new AudioContext()
+  let active = true
+  let reader: Awaited<ReturnType<typeof soundOf>> | undefined
+  const end = () => {
+    if (!active) return
+    active = false
+    if ('speechSynthesis' in window) speechSynthesis.cancel()
+    void reader?.cancel().catch(() => {})
+    void context.close()
+    onEnd()
+  }
+  stop = end
+  try {
+    const language = languageOf(text)
+    const voice = (await voices()).find((item) => item.lang.toLowerCase().startsWith(language))
+    if (!active) return
+    if (voice) return readOnDevice(text, voice, end)
+    reader = await soundOf(text)
+    if (!active) return void reader.cancel()
+    await play(context, reader, () => active, end)
+  } catch (error) {
+    if (!active) return // stopped by the user
+    end()
+    throw error
+  }
+}
+
+/** Sentence by sentence, because browsers cut off long speech. */
+function readOnDevice(text: string, voice: SpeechSynthesisVoice, onEnd: () => void) {
   const parts = text.split(/(?<=[.!?।])\s+|\n+/).filter((part) => /[\p{L}\p{N}]/u.test(part))
   if (!parts.length) onEnd()
   parts.forEach((part, index) => {
     const speech = new SpeechSynthesisUtterance(part)
-    speech.lang = voice?.lang ?? `${language}-IN`
-    if (voice) speech.voice = voice
+    speech.lang = voice.lang
+    speech.voice = voice
     speech.onerror = onEnd
     if (index === parts.length - 1) speech.onend = onEnd
     speechSynthesis.speak(speech)
   })
-  return true
+}
+
+const RATE = 24000
+
+/** Plays 16-bit sound piece by piece, each one starting when the one before it ends. */
+async function play(context: AudioContext, reader: ReadableStreamDefaultReader<Uint8Array>, isActive: () => boolean, onEnd: () => void) {
+  let waiting = new Uint8Array(0)
+  let at = 0
+  let last: AudioBufferSourceNode | undefined
+  while (true) {
+    const { value, done } = await reader.read()
+    if (!isActive()) return
+    if (value) {
+      const joined = new Uint8Array(waiting.length + value.length)
+      joined.set(waiting)
+      joined.set(value, waiting.length)
+      waiting = joined
+    }
+    if (waiting.length >= RATE / 2 || (done && waiting.length > 1)) {
+      const samples = new DataView(waiting.buffer, 0, waiting.length - (waiting.length % 2))
+      const buffer = context.createBuffer(1, samples.byteLength / 2, RATE)
+      const channel = buffer.getChannelData(0)
+      for (let i = 0; i < channel.length; i++) channel[i] = samples.getInt16(i * 2, true) / 32768
+      waiting = waiting.slice(samples.byteLength)
+      last = context.createBufferSource()
+      last.buffer = buffer
+      last.connect(context.destination)
+      at = Math.max(at, context.currentTime + 0.1)
+      last.start(at)
+      at += buffer.duration
+    }
+    if (done) break
+  }
+  if (last) last.onended = onEnd
+  else onEnd()
 }

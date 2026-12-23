@@ -28,6 +28,8 @@ def settings(ai, tmp_path, monkeypatch):
         openai_api_key="",
         groq_base_url=ai.url,
         llm_routes="groq:openai/gpt-oss-120b,groq:openai/gpt-oss-20b",
+        speech_first_routes="",
+        voice_routes="",
         llm_max_retries=0,
         llm_backoff_seconds=0,
         jwt_secret="test-secret-that-is-long-enough-for-hs256",

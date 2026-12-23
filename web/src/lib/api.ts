@@ -96,6 +96,9 @@ export async function closeSession(): Promise<void> {
   accessToken = null
 }
 
+/** Sound that can be played while it is still arriving. */
+export const soundOf = async (text: string) => (await request('POST', '/speech', { text })).body!.getReader()
+
 export interface StreamEvent {
   type: string
   data: any

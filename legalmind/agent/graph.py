@@ -34,6 +34,7 @@ BARE_MARKER = re.compile(r"(?<!\[)\bS\d+\b(?!\])")
 MAX_LISTED_DOCUMENTS = 40
 MAX_PLAN_ATTEMPTS = 2
 NOT_FOUND = "I could not find this in your documents."
+TRY_WEB = "For a question about the law in general, turn on Web below the question box."
 PROGRESS = {
     "legal_qa": "Searching your documents",
     "cross_document_search": "Searching across your documents",
@@ -383,7 +384,10 @@ class LegalAgent:
         if len(done) == 1 and done[0]["text"]:
             return {**fixed(done[0]["text"]), "notes": notes}  # already a complete answer
         if not state["sources"] and not any(result["text"] for result in done):
-            return {**fixed(say(NOT_FOUND, state.get("language", "en"))), "notes": notes}
+            language = state.get("language", "en")
+            if not failed and not state["web"] and self._toolbox.web.available:
+                notes.append(say(TRY_WEB, language))
+            return {**fixed(say(NOT_FOUND, language)), "notes": notes}
 
         writer({"type": "status", "text": "Writing the answer"})
         text = self._write(

@@ -35,8 +35,19 @@ class Settings(BaseSettings):
     llm_max_wait_seconds: float = Field(default=20, ge=0)
     llm_max_input_tokens: int = Field(default=30_000, gt=0)
 
-    # Voice questions, optional. Empty turns them off.
+    # Voice questions, optional. An empty SPEECH_ROUTE turns them off. The first routes are tried
+    # before it, because they also hear Gujarati well, and English spoken with Hindi selected.
     speech_route: str = "groq:whisper-large-v3-turbo"
+    speech_first_routes: str = (
+        "gemini:gemini-3.5-flash-lite,gemini:gemini-flash-lite-latest,groq:whisper-large-v3"
+    )
+    # Voices for reading answers aloud. After these, espeak-ng is used if it is installed.
+    voice_routes: str = (
+        "gemini:gemini-3.8-flash-lite-tts,gemini:gemini-3.8-flash-tts,"
+        "gemini:gemini-3.1-flash-tts-preview"
+    )
+    voice_name: str = "Kore"
+    max_spoken_chars: int = Field(default=5000, gt=0)
     # Describes photos with little text, optional. Empty turns it off.
     vision_route: str = "gemini:gemini-flash-lite-latest"
     vision_max_text: int = Field(default=200, ge=0)  # more recognised text than this needs no help

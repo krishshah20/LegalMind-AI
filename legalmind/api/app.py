@@ -379,6 +379,13 @@ def transcribe(file: UploadFile, services: ServicesDep, user: UserDep) -> s.Tran
     return s.TranscriptionResponse(text=services.speech.transcribe(file.file.read(), user.language))
 
 
+@chat.post("/speech", dependencies=[AiLimit], response_class=StreamingResponse)
+def speak(body: s.SpeechRequest, services: ServicesDep, user: UserDep) -> StreamingResponse:
+    """Read a text aloud: 16-bit mono sound at 24,000 samples a second, without a header."""
+    sound = services.speech.speak(body.text, language_of(body.text, "en"))
+    return StreamingResponse(sound, media_type="application/octet-stream")
+
+
 @chat.get("/conversations")
 def list_conversations(services: ServicesDep, user: UserDep) -> list[s.ConversationResponse]:
     return [

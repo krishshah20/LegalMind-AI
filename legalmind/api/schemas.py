@@ -188,6 +188,10 @@ class ExtractionRequest(DocumentRequest):
     query: Text
 
 
+class SpeechRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=50_000)
+
+
 class TranscriptionResponse(BaseModel):
     text: str
 

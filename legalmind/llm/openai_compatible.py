@@ -3,6 +3,7 @@
 Groq, Gemini, OpenAI and a local Ollama all do, so they differ only in URL and key.
 """
 
+import base64
 from collections.abc import Iterator
 from typing import Any
 
@@ -62,14 +63,36 @@ class OpenAICompatibleProvider:
             raise self._translate(error, model) from error
 
     def transcribe(
-        self, model: str, filename: str, audio: bytes, language: str | None = None
-    ) -> str:
+        self, model: str, filename: str, audio: bytes, language: str | None = None, hint: str = ""
+    ) -> tuple[str, str]:
+        """The text, and the name of the language that was heard, if the service says so."""
         try:
-            return self._client.audio.transcriptions.create(
-                model=model, file=(filename, audio), language=language or openai.omit
-            ).text
+            heard = self._client.audio.transcriptions.create(
+                model=model,
+                file=(filename, audio),
+                language=language or openai.omit,
+                prompt=hint or openai.omit,
+                response_format="verbose_json",
+                temperature=0,
+            )
         except openai.OpenAIError as error:
             raise self._translate(error, model) from error
+        return heard.text, (getattr(heard, "language", None) or "").lower()
+
+    def listen(self, model: str, prompt: str, audio: bytes, extension: str) -> str:
+        """For chat models that hear. They follow a prompt, unlike transcription models."""
+        sound = {"data": base64.b64encode(audio).decode(), "format": extension}
+        parts: Any = [
+            {"type": "text", "text": prompt},
+            {"type": "input_audio", "input_audio": sound},
+        ]
+        try:
+            response = self._client.chat.completions.create(
+                model=model, messages=[{"role": "user", "content": parts}], temperature=0
+            )
+        except openai.OpenAIError as error:
+            raise self._translate(error, model) from error
+        return (response.choices[0].message.content or "") if response.choices else ""
 
     def describe(self, model: str, prompt: str, jpeg: str) -> str:
         """`jpeg` is the image in base64."""

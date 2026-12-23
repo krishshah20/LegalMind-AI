@@ -9,9 +9,10 @@ FROM python:3.11-slim
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 WORKDIR /app
 RUN useradd --create-home --uid 10001 app
-# OpenCV, used by the text recognition library, needs these.
+# OpenCV, used by the text recognition library, needs the first two. The last one reads answers
+# aloud when the online voices have reached their limit.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 \
+    && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 espeak-ng \
     && rm -rf /var/lib/apt/lists/*
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt

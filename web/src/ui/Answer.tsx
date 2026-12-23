@@ -2,8 +2,9 @@ import { Check, Copy, Globe, Square, Volume2 } from 'lucide-react'
 import { memo, useEffect, useId, useMemo, useState, type ReactNode } from 'react'
 import Markdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import { message } from '../lib/api'
 import { pages, spoken } from '../lib/format'
-import { LANGUAGES, languageOf, readAloud, useWords } from '../lib/language'
+import { readAloud, stopReading, useWords } from '../lib/language'
 import type { Answer as AnswerData, Citation } from '../lib/types'
 import { Button, useNotify, Warning } from './kit'
 
@@ -108,24 +109,25 @@ function Actions({ content }: { content: string }) {
   const notify = useNotify()
   const [copied, setCopied] = useState(false)
   const [speaking, setSpeaking] = useState(false)
-  useEffect(() => () => { if (speaking) speechSynthesis.cancel() }, [speaking])
+  useEffect(() => () => { if (speaking) stopReading() }, [speaking])
   const copy = async () => {
     await navigator.clipboard.writeText(content)
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
   }
   const speak = async () => {
-    speechSynthesis.cancel()
-    if (speaking) return setSpeaking(false)
+    if (speaking) return stopReading()
     setSpeaking(true)
-    if (await readAloud(spoken(content), () => setSpeaking(false))) return
-    setSpeaking(false)
-    notify(`This device has no ${LANGUAGES[languageOf(content)]} voice. Add one in its speech settings, or try Edge or an Android phone.`, 'error')
+    try {
+      await readAloud(spoken(content), () => setSpeaking(false))
+    } catch (error) {
+      notify(message(error), 'error')
+    }
   }
   return (
     <div className="no-print -ml-3 flex">
       <Button look="quiet" icon={copied ? Check : Copy} onClick={copy}>{t(copied ? 'Copied' : 'Copy')}</Button>
-      {'speechSynthesis' in window && (
+      {'AudioContext' in window && (
         <Button look="quiet" icon={speaking ? Square : Volume2} onClick={speak}>{t(speaking ? 'Stop reading' : 'Read aloud')}</Button>
       )}
     </div>
