@@ -16,6 +16,7 @@ from fastapi import (
     Cookie,
     Depends,
     FastAPI,
+    Query,
     Request,
     Response,
     UploadFile,
@@ -36,6 +37,7 @@ from legalmind.api.web import add_web_app
 from legalmind.config import Settings, get_settings
 from legalmind.errors import AppError, AuthError
 from legalmind.languages import language_of
+from legalmind.lawyers.directory import Hiring
 from legalmind.logs import configure_logging, get_request_id, new_request_id
 from legalmind.metrics import REQUEST_SECONDS
 from legalmind.services import Services
@@ -406,6 +408,78 @@ def delete_conversation(conversation_id: s.Id, services: ServicesDep, user: User
     services.chat.delete(user.id, conversation_id)
 
 
+# Lawyers. All of them are made up.
+
+lawyers = APIRouter(prefix="/lawyers", tags=["Lawyers"])
+
+
+@lawyers.get("")
+def list_lawyers(
+    services: ServicesDep,
+    user: UserDep,
+    text: Annotated[str, Query(max_length=100)] = "",
+    area: Annotated[str, Query(max_length=40)] = "",
+    city: Annotated[str, Query(max_length=40)] = "",
+    language: Annotated[str, Query(max_length=40)] = "",
+    max_fee: Annotated[int, Query(ge=0)] = 0,
+    hiring: Hiring = "client",
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> s.LawyerList:
+    found = services.lawyers.search(
+        text=text,
+        area=area,
+        city=city,
+        language=language,
+        max_fee=max_fee,
+        hiring=hiring,
+        offset=offset,
+    )
+    return s.LawyerList(**found)
+
+
+@lawyers.get("/options")
+def lawyer_options(services: ServicesDep, user: UserDep) -> s.LawyerOptions:
+    return s.LawyerOptions(**services.lawyers.options())
+
+
+@lawyers.post("/chat", dependencies=[AiLimit])
+def ask_about_lawyers(
+    body: s.LawyerQuestion, services: ServicesDep, user: UserDep
+) -> s.LawyerReply:
+    """Find lawyers for a problem, or ask about a lawyer's practice and past cases."""
+    reply = services.lawyer_assistant.reply(
+        body.message,
+        [{"role": turn.role, "content": turn.content} for turn in body.history],
+        body.shown,
+        body.hiring,
+        language_of(body.message, user.language),
+    )
+    return s.LawyerReply(**reply)
+
+
+@lawyers.get("/requests")
+def hire_requests(services: ServicesDep, user: UserDep) -> list[s.HireResponse]:
+    return [s.HireResponse(**row) for row in services.lawyers.requests(user.id)]
+
+
+@lawyers.delete("/requests/{request_id}", status_code=204)
+def withdraw_request(request_id: s.Id, services: ServicesDep, user: UserDep) -> None:
+    services.lawyers.withdraw(user.id, request_id)
+
+
+@lawyers.get("/{lawyer_id}")
+def lawyer_profile(lawyer_id: s.LawyerId, services: ServicesDep, user: UserDep) -> s.LawyerProfile:
+    return s.LawyerProfile(**services.lawyers.profile(lawyer_id))
+
+
+@lawyers.post("/{lawyer_id}/requests", status_code=201)
+def send_hire_request(
+    lawyer_id: s.LawyerId, body: s.HireRequest, services: ServicesDep, user: UserDep
+) -> s.HireResponse:
+    row = services.lawyers.send_request(user.id, lawyer_id, body.hiring, body.about)
+    return s.HireResponse(**row)
+
+
 # Single tools, without the planner
 
 tools = APIRouter(tags=["Tools"], dependencies=[AiLimit])
@@ -609,7 +683,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
         lifespan=lifespan,
     )
     app.state.limiter = RateLimiter()
-    for router in (auth, documents, chat, tools, diagnostics):
+    for router in (auth, documents, chat, lawyers, tools, diagnostics):
         app.include_router(router, prefix="/api/v1")
     app.include_router(operations)
     add_web_app(app)

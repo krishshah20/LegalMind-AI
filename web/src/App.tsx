@@ -5,6 +5,8 @@ import { Ask } from './pages/Ask'
 import { ForgotPassword, Login, Register, ResetPassword } from './pages/Auth'
 import { DocumentPage, Documents } from './pages/Documents'
 import { Home } from './pages/Home'
+import { Landing } from './pages/Landing'
+import { LawyerBrowse, LawyerChat, LawyerPage, LawyerRequests } from './pages/Lawyers'
 import { SearchPage } from './pages/Search'
 import { Settings } from './pages/Settings'
 import { Welcome } from './pages/Welcome'
@@ -38,6 +40,7 @@ function Pages() {
   if (!user) {
     return (
       <Routes>
+        <Route index element={<Landing />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -61,6 +64,10 @@ function Pages() {
           <Route path="documents/:id" element={<DocumentPage />} />
           <Route path="analyse/:task?" element={<Analyse />} />
           <Route path="search" element={<SearchPage />} />
+          <Route path="lawyers" element={<LawyerChat />} />
+          <Route path="lawyers/browse" element={<LawyerBrowse />} />
+          <Route path="lawyers/requests" element={<LawyerRequests />} />
+          <Route path="lawyers/:id" element={<LawyerPage />} />
           <Route path="settings" element={<Settings />} />
           <Route path="*" element={<Missing />} />
         </Route>

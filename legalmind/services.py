@@ -17,6 +17,8 @@ from legalmind.db import Db, connect, ensure_indexes, ensure_search_indexes
 from legalmind.errors import AppError
 from legalmind.ingestion.extract import Ocr
 from legalmind.ingestion.ocr import OcrEngine
+from legalmind.lawyers.assistant import LawyerAssistant
+from legalmind.lawyers.directory import Directory
 from legalmind.library import Library
 from legalmind.llm import build_gateway
 from legalmind.mail import Mailer
@@ -48,6 +50,8 @@ class Services:
         self.db = db if db is not None else connect(settings)
         self.llm = build_gateway(settings)
         self.speech = Speech(settings)
+        self.lawyers = Directory(self.db, settings.show_lawyer_fees_and_ratings)
+        self.lawyer_assistant = LawyerAssistant(self.lawyers, self.llm)
         embedder = embedder or FastEmbedder(settings.embedding_model, settings.model_dir)
         self.accounts = Accounts(self.db, settings)
         self.mailer = Mailer(settings)

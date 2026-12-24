@@ -1,6 +1,6 @@
 """Makes 200 made-up lawyers for testing. None of them is a real person.
 
-    python -m evaluation.lawyers.data
+    python -m legalmind.lawyers.data
 
 The same seed always gives the same file. Enrolment numbers start with TEST so that they can never
 be taken for real ones, and there are no phone numbers or email addresses.

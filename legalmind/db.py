@@ -49,6 +49,7 @@ def ensure_indexes(db: Db) -> None:
     db.parents.create_index([("user_id", ASCENDING), ("document_id", ASCENDING)])
     db.conversations.create_index([("user_id", ASCENDING), ("updated_at", DESCENDING)])
     db.messages.create_index([("conversation_id", ASCENDING), ("created_at", ASCENDING)])
+    db.lawyer_requests.create_index([("user_id", ASCENDING), ("created_at", DESCENDING)])
     db.approvals.create_index("expires_at", expireAfterSeconds=0)
 
 

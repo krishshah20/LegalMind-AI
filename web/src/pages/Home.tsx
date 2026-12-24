@@ -97,6 +97,11 @@ export function Home() {
         </section>
 
         <section>
+          <h2 className="heading mb-2 flex min-h-10 items-center">{t('Find a lawyer')}</h2>
+          <Link to="/lawyers" className="hover:bg-sunken -mx-3 mb-8 block rounded-control px-3 py-3">
+            <span className="text-brand flex items-center gap-2 font-semibold">{t('Lawyer assistant')}<ArrowRight size={16} aria-hidden="true" /></span>
+            <span className="text-muted mt-0.5 block text-sm">Describe a problem to find lawyers for it, and ask about their practice and past cases.</span>
+          </Link>
           <h2 className="heading mb-2 flex min-h-10 items-center">{t('Work on a document')}</h2>
           <ul className="space-y-1">
             {role.tasks.map((task) => (

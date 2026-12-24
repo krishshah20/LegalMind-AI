@@ -2,8 +2,8 @@
 
 import pytest
 
-from evaluation.lawyers.data import AREAS, CITIES, load, make
-from evaluation.lawyers.match import Need, find
+from legalmind.lawyers.data import AREAS, CITIES, load, make
+from legalmind.lawyers.match import Need, find
 
 LAWYERS = load()
 

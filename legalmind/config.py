@@ -51,6 +51,9 @@ class Settings(BaseSettings):
     # Describes photos with little text, optional. Empty turns it off.
     vision_route: str = "gemini:gemini-flash-lite-latest"
     vision_max_text: int = Field(default=200, ge=0)  # more recognised text than this needs no help
+    # Lawyer section. The Bar Council's Rule 36 limits advertising by lawyers, so get legal advice
+    # before showing fees and ratings of real lawyers. The lawyers in this project are made up.
+    show_lawyer_fees_and_ratings: bool = True
     # Web search, optional. It needs a Groq gpt-oss model, and each chat must allow it.
     web_search_route: str = "groq:openai/gpt-oss-20b"
     max_audio_mb: int = Field(default=10, gt=0)

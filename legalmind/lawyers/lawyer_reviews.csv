@@ -1,0 +1,593 @@
+lawyer_id,stars,text,year,fictional
+LAW-001,5,Kept us calm during a hard time.,2024,True
+LAW-001,5,The fee was clear and nothing was added later.,2026,True
+LAW-001,3,"Helpful, but the papers came at the last minute.",2020,True
+LAW-002,5,Honest about the chances from the first day.,2023,True
+LAW-002,5,The fee was clear and nothing was added later.,2025,True
+LAW-002,3,"Good work, but it was hard to reach by phone.",2025,True
+LAW-003,5,Explained every step in simple words.,2022,True
+LAW-003,5,Kept us calm during a hard time.,2025,True
+LAW-003,3,"The result was fine, although it took longer than promised.",2022,True
+LAW-004,5,Kept us calm during a hard time.,2026,True
+LAW-004,5,Honest about the chances from the first day.,2021,True
+LAW-004,3,"Good work, but it was hard to reach by phone.",2021,True
+LAW-005,5,Honest about the chances from the first day.,2024,True
+LAW-005,5,Knew the papers better than we did.,2025,True
+LAW-005,3,"The result was fine, although it took longer than promised.",2025,True
+LAW-006,5,Kept us calm during a hard time.,2023,True
+LAW-006,5,Replied quickly and was always prepared.,2023,True
+LAW-006,3,"The result was fine, although it took longer than promised.",2023,True
+LAW-007,5,Explained every step in simple words.,2026,True
+LAW-007,5,Honest about the chances from the first day.,2020,True
+LAW-007,2,Did not explain what was happening.,2025,True
+LAW-009,5,Replied quickly and was always prepared.,2020,True
+LAW-009,5,Knew the papers better than we did.,2024,True
+LAW-009,3,"Good work, but it was hard to reach by phone.",2025,True
+LAW-010,5,Kept us calm during a hard time.,2022,True
+LAW-010,5,Honest about the chances from the first day.,2021,True
+LAW-010,3,"Good work, but it was hard to reach by phone.",2024,True
+LAW-011,5,Kept us calm during a hard time.,2023,True
+LAW-011,5,Knew the papers better than we did.,2025,True
+LAW-011,3,"Good work, but it was hard to reach by phone.",2025,True
+LAW-012,5,Replied quickly and was always prepared.,2026,True
+LAW-012,5,Kept us calm during a hard time.,2026,True
+LAW-012,3,"Good work, but it was hard to reach by phone.",2022,True
+LAW-013,5,Explained every step in simple words.,2022,True
+LAW-013,5,Honest about the chances from the first day.,2026,True
+LAW-013,2,Did not explain what was happening.,2020,True
+LAW-014,5,Kept us calm during a hard time.,2026,True
+LAW-014,5,The fee was clear and nothing was added later.,2022,True
+LAW-014,3,"The result was fine, although it took longer than promised.",2023,True
+LAW-015,5,The fee was clear and nothing was added later.,2024,True
+LAW-015,5,Kept us calm during a hard time.,2020,True
+LAW-015,3,"The result was fine, although it took longer than promised.",2021,True
+LAW-016,5,Explained every step in simple words.,2026,True
+LAW-016,5,Honest about the chances from the first day.,2024,True
+LAW-016,3,"Helpful, but the papers came at the last minute.",2021,True
+LAW-017,5,The fee was clear and nothing was added later.,2020,True
+LAW-017,5,Explained every step in simple words.,2020,True
+LAW-017,3,"Good work, but it was hard to reach by phone.",2023,True
+LAW-018,5,Kept us calm during a hard time.,2022,True
+LAW-018,5,Knew the papers better than we did.,2025,True
+LAW-018,3,"Good work, but it was hard to reach by phone.",2024,True
+LAW-019,5,Kept us calm during a hard time.,2025,True
+LAW-019,5,Honest about the chances from the first day.,2022,True
+LAW-019,2,Hearings were missed and we were not told.,2025,True
+LAW-020,5,Knew the papers better than we did.,2023,True
+LAW-020,5,Honest about the chances from the first day.,2024,True
+LAW-020,2,Did not explain what was happening.,2023,True
+LAW-021,5,Kept us calm during a hard time.,2024,True
+LAW-021,5,Replied quickly and was always prepared.,2025,True
+LAW-021,3,"The result was fine, although it took longer than promised.",2026,True
+LAW-022,5,Explained every step in simple words.,2021,True
+LAW-022,5,Knew the papers better than we did.,2023,True
+LAW-022,3,"Good work, but it was hard to reach by phone.",2020,True
+LAW-023,5,Explained every step in simple words.,2020,True
+LAW-023,5,The fee was clear and nothing was added later.,2024,True
+LAW-023,3,"Helpful, but the papers came at the last minute.",2026,True
+LAW-024,5,Honest about the chances from the first day.,2021,True
+LAW-024,5,Knew the papers better than we did.,2021,True
+LAW-024,2,Hearings were missed and we were not told.,2020,True
+LAW-025,5,Replied quickly and was always prepared.,2026,True
+LAW-025,5,Honest about the chances from the first day.,2026,True
+LAW-025,3,"Good work, but it was hard to reach by phone.",2025,True
+LAW-026,5,The fee was clear and nothing was added later.,2022,True
+LAW-026,5,Explained every step in simple words.,2020,True
+LAW-026,3,"Good work, but it was hard to reach by phone.",2022,True
+LAW-027,5,The fee was clear and nothing was added later.,2025,True
+LAW-027,5,Knew the papers better than we did.,2025,True
+LAW-027,3,"Good work, but it was hard to reach by phone.",2022,True
+LAW-028,5,Explained every step in simple words.,2025,True
+LAW-028,5,Knew the papers better than we did.,2024,True
+LAW-028,3,"Good work, but it was hard to reach by phone.",2023,True
+LAW-029,5,Honest about the chances from the first day.,2026,True
+LAW-029,5,Replied quickly and was always prepared.,2022,True
+LAW-029,2,Did not explain what was happening.,2023,True
+LAW-030,5,Knew the papers better than we did.,2024,True
+LAW-030,5,Explained every step in simple words.,2020,True
+LAW-030,3,"Helpful, but the papers came at the last minute.",2020,True
+LAW-031,5,Kept us calm during a hard time.,2025,True
+LAW-031,5,The fee was clear and nothing was added later.,2024,True
+LAW-031,3,"The result was fine, although it took longer than promised.",2025,True
+LAW-032,5,Explained every step in simple words.,2026,True
+LAW-032,5,Replied quickly and was always prepared.,2024,True
+LAW-032,3,"Helpful, but the papers came at the last minute.",2024,True
+LAW-033,5,Replied quickly and was always prepared.,2023,True
+LAW-033,5,Kept us calm during a hard time.,2025,True
+LAW-033,3,"Good work, but it was hard to reach by phone.",2020,True
+LAW-034,5,The fee was clear and nothing was added later.,2026,True
+LAW-034,5,Replied quickly and was always prepared.,2024,True
+LAW-034,3,"Helpful, but the papers came at the last minute.",2026,True
+LAW-035,5,Explained every step in simple words.,2025,True
+LAW-035,5,Knew the papers better than we did.,2020,True
+LAW-035,3,"Good work, but it was hard to reach by phone.",2021,True
+LAW-036,5,Honest about the chances from the first day.,2021,True
+LAW-036,5,The fee was clear and nothing was added later.,2024,True
+LAW-036,3,"Good work, but it was hard to reach by phone.",2021,True
+LAW-037,5,The fee was clear and nothing was added later.,2022,True
+LAW-037,5,Knew the papers better than we did.,2021,True
+LAW-037,3,"Helpful, but the papers came at the last minute.",2025,True
+LAW-038,5,Explained every step in simple words.,2026,True
+LAW-038,5,Kept us calm during a hard time.,2021,True
+LAW-038,2,Hearings were missed and we were not told.,2021,True
+LAW-039,5,Honest about the chances from the first day.,2023,True
+LAW-039,5,Kept us calm during a hard time.,2020,True
+LAW-039,3,"The result was fine, although it took longer than promised.",2026,True
+LAW-040,5,Explained every step in simple words.,2024,True
+LAW-040,5,Kept us calm during a hard time.,2026,True
+LAW-040,3,"Helpful, but the papers came at the last minute.",2023,True
+LAW-041,5,Honest about the chances from the first day.,2026,True
+LAW-041,5,Replied quickly and was always prepared.,2022,True
+LAW-041,3,"Good work, but it was hard to reach by phone.",2021,True
+LAW-042,5,Knew the papers better than we did.,2023,True
+LAW-042,5,The fee was clear and nothing was added later.,2025,True
+LAW-042,3,"The result was fine, although it took longer than promised.",2023,True
+LAW-043,5,The fee was clear and nothing was added later.,2025,True
+LAW-043,5,Honest about the chances from the first day.,2026,True
+LAW-044,5,Knew the papers better than we did.,2025,True
+LAW-044,5,Explained every step in simple words.,2025,True
+LAW-044,3,"The result was fine, although it took longer than promised.",2025,True
+LAW-045,5,Honest about the chances from the first day.,2024,True
+LAW-045,5,The fee was clear and nothing was added later.,2020,True
+LAW-045,3,"The result was fine, although it took longer than promised.",2023,True
+LAW-046,5,The fee was clear and nothing was added later.,2024,True
+LAW-046,5,Knew the papers better than we did.,2022,True
+LAW-046,2,Did not explain what was happening.,2024,True
+LAW-047,5,The fee was clear and nothing was added later.,2024,True
+LAW-047,5,Replied quickly and was always prepared.,2020,True
+LAW-047,3,"Good work, but it was hard to reach by phone.",2021,True
+LAW-048,5,Explained every step in simple words.,2021,True
+LAW-048,5,Honest about the chances from the first day.,2023,True
+LAW-048,3,"Helpful, but the papers came at the last minute.",2025,True
+LAW-049,5,Explained every step in simple words.,2026,True
+LAW-049,5,Honest about the chances from the first day.,2020,True
+LAW-049,3,"Good work, but it was hard to reach by phone.",2024,True
+LAW-050,5,The fee was clear and nothing was added later.,2022,True
+LAW-050,5,Explained every step in simple words.,2020,True
+LAW-050,3,"The result was fine, although it took longer than promised.",2026,True
+LAW-051,5,Honest about the chances from the first day.,2026,True
+LAW-051,5,Kept us calm during a hard time.,2022,True
+LAW-051,3,"Good work, but it was hard to reach by phone.",2022,True
+LAW-052,5,Kept us calm during a hard time.,2023,True
+LAW-052,5,The fee was clear and nothing was added later.,2023,True
+LAW-052,3,"Good work, but it was hard to reach by phone.",2021,True
+LAW-053,5,The fee was clear and nothing was added later.,2020,True
+LAW-053,5,Honest about the chances from the first day.,2023,True
+LAW-053,3,"The result was fine, although it took longer than promised.",2020,True
+LAW-054,5,Kept us calm during a hard time.,2022,True
+LAW-054,5,Replied quickly and was always prepared.,2022,True
+LAW-054,3,"The result was fine, although it took longer than promised.",2025,True
+LAW-055,5,Replied quickly and was always prepared.,2025,True
+LAW-055,5,Explained every step in simple words.,2024,True
+LAW-055,2,Did not explain what was happening.,2023,True
+LAW-056,5,The fee was clear and nothing was added later.,2023,True
+LAW-056,5,Knew the papers better than we did.,2024,True
+LAW-056,3,"The result was fine, although it took longer than promised.",2023,True
+LAW-057,5,Knew the papers better than we did.,2020,True
+LAW-057,5,Kept us calm during a hard time.,2022,True
+LAW-057,3,"Good work, but it was hard to reach by phone.",2023,True
+LAW-058,5,Explained every step in simple words.,2022,True
+LAW-058,5,Kept us calm during a hard time.,2025,True
+LAW-058,3,"The result was fine, although it took longer than promised.",2025,True
+LAW-059,5,Honest about the chances from the first day.,2021,True
+LAW-059,5,Replied quickly and was always prepared.,2024,True
+LAW-059,3,"The result was fine, although it took longer than promised.",2020,True
+LAW-060,5,Honest about the chances from the first day.,2024,True
+LAW-060,5,The fee was clear and nothing was added later.,2024,True
+LAW-060,2,Did not explain what was happening.,2023,True
+LAW-061,5,Explained every step in simple words.,2021,True
+LAW-061,5,Replied quickly and was always prepared.,2025,True
+LAW-061,3,"Good work, but it was hard to reach by phone.",2020,True
+LAW-062,5,Replied quickly and was always prepared.,2026,True
+LAW-062,5,Explained every step in simple words.,2024,True
+LAW-062,3,"Good work, but it was hard to reach by phone.",2026,True
+LAW-063,5,Kept us calm during a hard time.,2020,True
+LAW-063,5,Honest about the chances from the first day.,2026,True
+LAW-063,3,"Helpful, but the papers came at the last minute.",2025,True
+LAW-064,5,Kept us calm during a hard time.,2021,True
+LAW-064,5,The fee was clear and nothing was added later.,2020,True
+LAW-064,2,Did not explain what was happening.,2020,True
+LAW-065,5,The fee was clear and nothing was added later.,2025,True
+LAW-065,5,Explained every step in simple words.,2025,True
+LAW-065,3,"The result was fine, although it took longer than promised.",2026,True
+LAW-066,5,Knew the papers better than we did.,2020,True
+LAW-066,5,Explained every step in simple words.,2021,True
+LAW-066,3,"Good work, but it was hard to reach by phone.",2024,True
+LAW-067,5,The fee was clear and nothing was added later.,2023,True
+LAW-067,5,Honest about the chances from the first day.,2023,True
+LAW-067,3,"Good work, but it was hard to reach by phone.",2023,True
+LAW-068,5,Replied quickly and was always prepared.,2022,True
+LAW-068,5,The fee was clear and nothing was added later.,2025,True
+LAW-068,3,"Helpful, but the papers came at the last minute.",2025,True
+LAW-069,5,Explained every step in simple words.,2021,True
+LAW-069,5,Knew the papers better than we did.,2022,True
+LAW-069,3,"The result was fine, although it took longer than promised.",2024,True
+LAW-070,5,Explained every step in simple words.,2025,True
+LAW-070,5,Honest about the chances from the first day.,2023,True
+LAW-070,3,"The result was fine, although it took longer than promised.",2020,True
+LAW-071,5,Replied quickly and was always prepared.,2023,True
+LAW-071,5,The fee was clear and nothing was added later.,2021,True
+LAW-071,3,"Helpful, but the papers came at the last minute.",2023,True
+LAW-072,5,Explained every step in simple words.,2022,True
+LAW-072,5,Kept us calm during a hard time.,2021,True
+LAW-072,3,"The result was fine, although it took longer than promised.",2025,True
+LAW-073,5,Explained every step in simple words.,2024,True
+LAW-073,5,The fee was clear and nothing was added later.,2023,True
+LAW-073,2,Did not explain what was happening.,2024,True
+LAW-074,5,Knew the papers better than we did.,2024,True
+LAW-074,5,Explained every step in simple words.,2023,True
+LAW-074,3,"The result was fine, although it took longer than promised.",2025,True
+LAW-075,5,Explained every step in simple words.,2026,True
+LAW-075,5,The fee was clear and nothing was added later.,2024,True
+LAW-075,3,"Good work, but it was hard to reach by phone.",2020,True
+LAW-076,5,Honest about the chances from the first day.,2024,True
+LAW-076,5,Knew the papers better than we did.,2025,True
+LAW-076,3,"The result was fine, although it took longer than promised.",2025,True
+LAW-077,5,Honest about the chances from the first day.,2026,True
+LAW-077,5,Kept us calm during a hard time.,2024,True
+LAW-077,2,Hearings were missed and we were not told.,2022,True
+LAW-078,5,Kept us calm during a hard time.,2023,True
+LAW-078,5,Knew the papers better than we did.,2026,True
+LAW-078,3,"Helpful, but the papers came at the last minute.",2020,True
+LAW-079,5,Replied quickly and was always prepared.,2026,True
+LAW-079,5,Knew the papers better than we did.,2024,True
+LAW-079,3,"Good work, but it was hard to reach by phone.",2023,True
+LAW-080,5,Replied quickly and was always prepared.,2026,True
+LAW-080,5,The fee was clear and nothing was added later.,2023,True
+LAW-080,3,"Helpful, but the papers came at the last minute.",2025,True
+LAW-081,5,Knew the papers better than we did.,2021,True
+LAW-081,5,Replied quickly and was always prepared.,2020,True
+LAW-081,2,Hearings were missed and we were not told.,2022,True
+LAW-082,5,Kept us calm during a hard time.,2020,True
+LAW-082,5,Honest about the chances from the first day.,2020,True
+LAW-082,2,Did not explain what was happening.,2024,True
+LAW-083,5,Kept us calm during a hard time.,2024,True
+LAW-083,5,Explained every step in simple words.,2020,True
+LAW-083,3,"Helpful, but the papers came at the last minute.",2024,True
+LAW-084,5,Kept us calm during a hard time.,2022,True
+LAW-084,5,Replied quickly and was always prepared.,2024,True
+LAW-084,3,"Good work, but it was hard to reach by phone.",2021,True
+LAW-085,5,Explained every step in simple words.,2024,True
+LAW-085,5,Knew the papers better than we did.,2024,True
+LAW-085,2,Hearings were missed and we were not told.,2023,True
+LAW-086,5,Explained every step in simple words.,2025,True
+LAW-086,5,Honest about the chances from the first day.,2023,True
+LAW-086,3,"Good work, but it was hard to reach by phone.",2020,True
+LAW-087,5,Explained every step in simple words.,2023,True
+LAW-087,5,Honest about the chances from the first day.,2024,True
+LAW-087,3,"The result was fine, although it took longer than promised.",2021,True
+LAW-088,5,Honest about the chances from the first day.,2024,True
+LAW-088,5,Explained every step in simple words.,2021,True
+LAW-088,3,"The result was fine, although it took longer than promised.",2025,True
+LAW-089,5,Kept us calm during a hard time.,2026,True
+LAW-089,5,Honest about the chances from the first day.,2026,True
+LAW-089,2,Did not explain what was happening.,2021,True
+LAW-090,5,Kept us calm during a hard time.,2020,True
+LAW-090,5,Knew the papers better than we did.,2025,True
+LAW-090,3,"Helpful, but the papers came at the last minute.",2025,True
+LAW-091,5,Replied quickly and was always prepared.,2020,True
+LAW-091,5,The fee was clear and nothing was added later.,2021,True
+LAW-091,3,"Good work, but it was hard to reach by phone.",2020,True
+LAW-092,5,The fee was clear and nothing was added later.,2026,True
+LAW-092,5,Knew the papers better than we did.,2022,True
+LAW-092,3,"Helpful, but the papers came at the last minute.",2020,True
+LAW-093,5,The fee was clear and nothing was added later.,2023,True
+LAW-093,5,Knew the papers better than we did.,2025,True
+LAW-093,3,"Good work, but it was hard to reach by phone.",2024,True
+LAW-094,5,Honest about the chances from the first day.,2025,True
+LAW-094,5,Explained every step in simple words.,2026,True
+LAW-094,3,"The result was fine, although it took longer than promised.",2025,True
+LAW-095,5,Knew the papers better than we did.,2025,True
+LAW-095,5,Honest about the chances from the first day.,2021,True
+LAW-095,3,"Good work, but it was hard to reach by phone.",2020,True
+LAW-096,5,The fee was clear and nothing was added later.,2024,True
+LAW-096,5,Replied quickly and was always prepared.,2022,True
+LAW-096,3,"Helpful, but the papers came at the last minute.",2023,True
+LAW-097,5,Explained every step in simple words.,2021,True
+LAW-097,5,The fee was clear and nothing was added later.,2026,True
+LAW-097,3,"Helpful, but the papers came at the last minute.",2026,True
+LAW-098,5,Explained every step in simple words.,2024,True
+LAW-098,5,Replied quickly and was always prepared.,2025,True
+LAW-098,3,"Helpful, but the papers came at the last minute.",2026,True
+LAW-099,5,The fee was clear and nothing was added later.,2025,True
+LAW-099,5,Knew the papers better than we did.,2022,True
+LAW-099,3,"The result was fine, although it took longer than promised.",2023,True
+LAW-100,5,Knew the papers better than we did.,2022,True
+LAW-100,5,Kept us calm during a hard time.,2023,True
+LAW-100,3,"The result was fine, although it took longer than promised.",2026,True
+LAW-101,5,Knew the papers better than we did.,2024,True
+LAW-101,5,Replied quickly and was always prepared.,2025,True
+LAW-101,3,"The result was fine, although it took longer than promised.",2020,True
+LAW-102,5,Knew the papers better than we did.,2025,True
+LAW-102,5,Kept us calm during a hard time.,2026,True
+LAW-102,3,"The result was fine, although it took longer than promised.",2025,True
+LAW-103,5,Knew the papers better than we did.,2020,True
+LAW-103,5,Kept us calm during a hard time.,2022,True
+LAW-103,3,"The result was fine, although it took longer than promised.",2020,True
+LAW-104,5,The fee was clear and nothing was added later.,2025,True
+LAW-104,5,Honest about the chances from the first day.,2023,True
+LAW-104,3,"Helpful, but the papers came at the last minute.",2026,True
+LAW-105,5,Honest about the chances from the first day.,2022,True
+LAW-105,5,Explained every step in simple words.,2020,True
+LAW-105,3,"Good work, but it was hard to reach by phone.",2026,True
+LAW-106,5,Kept us calm during a hard time.,2023,True
+LAW-106,5,Honest about the chances from the first day.,2020,True
+LAW-106,3,"Helpful, but the papers came at the last minute.",2025,True
+LAW-107,5,Explained every step in simple words.,2021,True
+LAW-107,5,Replied quickly and was always prepared.,2021,True
+LAW-107,3,"Helpful, but the papers came at the last minute.",2025,True
+LAW-108,5,Knew the papers better than we did.,2025,True
+LAW-108,5,Explained every step in simple words.,2020,True
+LAW-108,3,"Good work, but it was hard to reach by phone.",2025,True
+LAW-109,5,The fee was clear and nothing was added later.,2023,True
+LAW-109,5,Honest about the chances from the first day.,2024,True
+LAW-109,3,"The result was fine, although it took longer than promised.",2026,True
+LAW-110,5,Replied quickly and was always prepared.,2022,True
+LAW-110,5,The fee was clear and nothing was added later.,2025,True
+LAW-110,3,"Helpful, but the papers came at the last minute.",2022,True
+LAW-111,5,Honest about the chances from the first day.,2026,True
+LAW-111,5,Replied quickly and was always prepared.,2020,True
+LAW-111,3,"Good work, but it was hard to reach by phone.",2021,True
+LAW-112,5,Replied quickly and was always prepared.,2023,True
+LAW-112,5,Kept us calm during a hard time.,2020,True
+LAW-112,3,"The result was fine, although it took longer than promised.",2023,True
+LAW-113,5,Honest about the chances from the first day.,2026,True
+LAW-113,5,Kept us calm during a hard time.,2024,True
+LAW-113,3,"The result was fine, although it took longer than promised.",2021,True
+LAW-114,5,Replied quickly and was always prepared.,2023,True
+LAW-114,5,Knew the papers better than we did.,2024,True
+LAW-114,3,"The result was fine, although it took longer than promised.",2024,True
+LAW-115,5,Replied quickly and was always prepared.,2025,True
+LAW-115,5,Explained every step in simple words.,2026,True
+LAW-115,3,"Good work, but it was hard to reach by phone.",2023,True
+LAW-116,5,Knew the papers better than we did.,2020,True
+LAW-116,5,Explained every step in simple words.,2025,True
+LAW-116,3,"Good work, but it was hard to reach by phone.",2023,True
+LAW-117,5,Knew the papers better than we did.,2026,True
+LAW-117,5,Explained every step in simple words.,2025,True
+LAW-117,3,"Helpful, but the papers came at the last minute.",2024,True
+LAW-118,5,Explained every step in simple words.,2026,True
+LAW-118,5,Honest about the chances from the first day.,2023,True
+LAW-118,3,"The result was fine, although it took longer than promised.",2021,True
+LAW-119,5,Replied quickly and was always prepared.,2025,True
+LAW-119,5,The fee was clear and nothing was added later.,2022,True
+LAW-119,3,"The result was fine, although it took longer than promised.",2026,True
+LAW-120,5,The fee was clear and nothing was added later.,2021,True
+LAW-120,5,Knew the papers better than we did.,2022,True
+LAW-121,5,Explained every step in simple words.,2026,True
+LAW-121,5,Replied quickly and was always prepared.,2021,True
+LAW-121,3,"The result was fine, although it took longer than promised.",2026,True
+LAW-122,5,Kept us calm during a hard time.,2026,True
+LAW-122,5,Replied quickly and was always prepared.,2025,True
+LAW-122,2,Hearings were missed and we were not told.,2020,True
+LAW-123,5,Kept us calm during a hard time.,2026,True
+LAW-123,5,Explained every step in simple words.,2026,True
+LAW-123,3,"The result was fine, although it took longer than promised.",2022,True
+LAW-124,5,Knew the papers better than we did.,2021,True
+LAW-124,5,Honest about the chances from the first day.,2023,True
+LAW-124,3,"Helpful, but the papers came at the last minute.",2024,True
+LAW-125,5,Knew the papers better than we did.,2020,True
+LAW-125,5,Replied quickly and was always prepared.,2021,True
+LAW-125,3,"Helpful, but the papers came at the last minute.",2024,True
+LAW-126,5,Kept us calm during a hard time.,2020,True
+LAW-126,5,Explained every step in simple words.,2020,True
+LAW-126,3,"The result was fine, although it took longer than promised.",2024,True
+LAW-127,5,Kept us calm during a hard time.,2025,True
+LAW-127,5,Honest about the chances from the first day.,2024,True
+LAW-127,3,"The result was fine, although it took longer than promised.",2024,True
+LAW-128,5,Honest about the chances from the first day.,2023,True
+LAW-128,5,The fee was clear and nothing was added later.,2025,True
+LAW-128,3,"The result was fine, although it took longer than promised.",2023,True
+LAW-129,5,The fee was clear and nothing was added later.,2020,True
+LAW-129,5,Replied quickly and was always prepared.,2020,True
+LAW-129,3,"Good work, but it was hard to reach by phone.",2022,True
+LAW-130,5,Knew the papers better than we did.,2020,True
+LAW-130,5,The fee was clear and nothing was added later.,2025,True
+LAW-130,2,Did not explain what was happening.,2020,True
+LAW-131,5,Kept us calm during a hard time.,2022,True
+LAW-131,5,Replied quickly and was always prepared.,2024,True
+LAW-131,3,"The result was fine, although it took longer than promised.",2023,True
+LAW-132,5,The fee was clear and nothing was added later.,2020,True
+LAW-132,5,Replied quickly and was always prepared.,2025,True
+LAW-132,3,"Good work, but it was hard to reach by phone.",2026,True
+LAW-133,5,The fee was clear and nothing was added later.,2023,True
+LAW-133,5,Honest about the chances from the first day.,2025,True
+LAW-133,3,"The result was fine, although it took longer than promised.",2021,True
+LAW-134,5,Explained every step in simple words.,2020,True
+LAW-134,5,Honest about the chances from the first day.,2023,True
+LAW-134,3,"Good work, but it was hard to reach by phone.",2020,True
+LAW-135,5,Replied quickly and was always prepared.,2020,True
+LAW-135,5,Knew the papers better than we did.,2022,True
+LAW-135,3,"The result was fine, although it took longer than promised.",2022,True
+LAW-136,5,Kept us calm during a hard time.,2023,True
+LAW-136,5,Replied quickly and was always prepared.,2020,True
+LAW-136,3,"Good work, but it was hard to reach by phone.",2023,True
+LAW-137,5,Kept us calm during a hard time.,2022,True
+LAW-137,5,Honest about the chances from the first day.,2020,True
+LAW-137,3,"Helpful, but the papers came at the last minute.",2022,True
+LAW-138,5,Replied quickly and was always prepared.,2023,True
+LAW-138,5,The fee was clear and nothing was added later.,2026,True
+LAW-138,3,"Good work, but it was hard to reach by phone.",2024,True
+LAW-139,5,Kept us calm during a hard time.,2024,True
+LAW-139,5,Honest about the chances from the first day.,2022,True
+LAW-139,3,"Good work, but it was hard to reach by phone.",2020,True
+LAW-140,5,The fee was clear and nothing was added later.,2023,True
+LAW-140,5,Kept us calm during a hard time.,2026,True
+LAW-140,3,"The result was fine, although it took longer than promised.",2026,True
+LAW-141,5,Honest about the chances from the first day.,2020,True
+LAW-141,5,Kept us calm during a hard time.,2022,True
+LAW-141,2,Did not explain what was happening.,2026,True
+LAW-142,5,Honest about the chances from the first day.,2020,True
+LAW-142,5,The fee was clear and nothing was added later.,2024,True
+LAW-142,3,"Good work, but it was hard to reach by phone.",2025,True
+LAW-143,5,Kept us calm during a hard time.,2023,True
+LAW-143,5,Knew the papers better than we did.,2026,True
+LAW-143,3,"The result was fine, although it took longer than promised.",2025,True
+LAW-144,5,Kept us calm during a hard time.,2026,True
+LAW-144,5,Honest about the chances from the first day.,2024,True
+LAW-144,3,"The result was fine, although it took longer than promised.",2021,True
+LAW-145,5,Knew the papers better than we did.,2023,True
+LAW-145,5,Replied quickly and was always prepared.,2022,True
+LAW-145,3,"The result was fine, although it took longer than promised.",2025,True
+LAW-146,5,Kept us calm during a hard time.,2023,True
+LAW-146,5,The fee was clear and nothing was added later.,2025,True
+LAW-146,3,"Helpful, but the papers came at the last minute.",2020,True
+LAW-147,5,Kept us calm during a hard time.,2024,True
+LAW-147,5,Replied quickly and was always prepared.,2025,True
+LAW-147,3,"Helpful, but the papers came at the last minute.",2023,True
+LAW-148,5,The fee was clear and nothing was added later.,2024,True
+LAW-148,5,Honest about the chances from the first day.,2025,True
+LAW-148,3,"Helpful, but the papers came at the last minute.",2023,True
+LAW-149,5,Kept us calm during a hard time.,2021,True
+LAW-149,5,The fee was clear and nothing was added later.,2026,True
+LAW-149,3,"Good work, but it was hard to reach by phone.",2025,True
+LAW-150,5,Explained every step in simple words.,2026,True
+LAW-150,5,Knew the papers better than we did.,2022,True
+LAW-150,3,"The result was fine, although it took longer than promised.",2024,True
+LAW-151,5,Kept us calm during a hard time.,2024,True
+LAW-151,5,Knew the papers better than we did.,2025,True
+LAW-151,3,"Helpful, but the papers came at the last minute.",2025,True
+LAW-152,5,Honest about the chances from the first day.,2025,True
+LAW-152,5,Explained every step in simple words.,2020,True
+LAW-152,3,"The result was fine, although it took longer than promised.",2021,True
+LAW-153,5,Kept us calm during a hard time.,2025,True
+LAW-153,5,Honest about the chances from the first day.,2022,True
+LAW-153,3,"Helpful, but the papers came at the last minute.",2020,True
+LAW-154,5,Kept us calm during a hard time.,2021,True
+LAW-154,5,Knew the papers better than we did.,2026,True
+LAW-154,3,"Helpful, but the papers came at the last minute.",2022,True
+LAW-155,5,The fee was clear and nothing was added later.,2026,True
+LAW-155,5,Kept us calm during a hard time.,2023,True
+LAW-155,2,Did not explain what was happening.,2024,True
+LAW-156,5,Replied quickly and was always prepared.,2020,True
+LAW-156,5,The fee was clear and nothing was added later.,2023,True
+LAW-156,3,"Good work, but it was hard to reach by phone.",2023,True
+LAW-157,5,Explained every step in simple words.,2022,True
+LAW-157,5,Honest about the chances from the first day.,2023,True
+LAW-157,3,"Good work, but it was hard to reach by phone.",2021,True
+LAW-158,5,Knew the papers better than we did.,2020,True
+LAW-158,5,Replied quickly and was always prepared.,2022,True
+LAW-158,3,"The result was fine, although it took longer than promised.",2026,True
+LAW-159,5,The fee was clear and nothing was added later.,2020,True
+LAW-159,5,Honest about the chances from the first day.,2021,True
+LAW-160,5,Replied quickly and was always prepared.,2023,True
+LAW-160,5,Kept us calm during a hard time.,2023,True
+LAW-160,3,"Good work, but it was hard to reach by phone.",2026,True
+LAW-161,5,Knew the papers better than we did.,2026,True
+LAW-161,5,The fee was clear and nothing was added later.,2020,True
+LAW-161,3,"Helpful, but the papers came at the last minute.",2021,True
+LAW-162,5,Knew the papers better than we did.,2021,True
+LAW-162,5,Kept us calm during a hard time.,2024,True
+LAW-162,3,"The result was fine, although it took longer than promised.",2020,True
+LAW-163,5,Knew the papers better than we did.,2023,True
+LAW-163,5,Replied quickly and was always prepared.,2023,True
+LAW-163,3,"Good work, but it was hard to reach by phone.",2024,True
+LAW-164,5,Kept us calm during a hard time.,2020,True
+LAW-164,5,The fee was clear and nothing was added later.,2025,True
+LAW-164,2,Hearings were missed and we were not told.,2025,True
+LAW-165,5,Kept us calm during a hard time.,2022,True
+LAW-165,5,Honest about the chances from the first day.,2023,True
+LAW-165,3,"Good work, but it was hard to reach by phone.",2021,True
+LAW-166,5,Knew the papers better than we did.,2021,True
+LAW-166,5,Kept us calm during a hard time.,2022,True
+LAW-166,3,"Helpful, but the papers came at the last minute.",2020,True
+LAW-167,5,Replied quickly and was always prepared.,2026,True
+LAW-167,5,Honest about the chances from the first day.,2026,True
+LAW-167,3,"Helpful, but the papers came at the last minute.",2024,True
+LAW-168,5,Explained every step in simple words.,2022,True
+LAW-168,5,Kept us calm during a hard time.,2022,True
+LAW-168,3,"The result was fine, although it took longer than promised.",2025,True
+LAW-169,5,Knew the papers better than we did.,2025,True
+LAW-169,5,Honest about the chances from the first day.,2023,True
+LAW-169,3,"Good work, but it was hard to reach by phone.",2025,True
+LAW-170,5,The fee was clear and nothing was added later.,2022,True
+LAW-170,5,Kept us calm during a hard time.,2021,True
+LAW-170,2,Hearings were missed and we were not told.,2026,True
+LAW-171,5,Kept us calm during a hard time.,2026,True
+LAW-171,5,Explained every step in simple words.,2025,True
+LAW-171,2,Did not explain what was happening.,2026,True
+LAW-172,5,Explained every step in simple words.,2026,True
+LAW-172,5,Replied quickly and was always prepared.,2024,True
+LAW-172,3,"Good work, but it was hard to reach by phone.",2025,True
+LAW-173,5,The fee was clear and nothing was added later.,2025,True
+LAW-173,5,Honest about the chances from the first day.,2024,True
+LAW-173,3,"Good work, but it was hard to reach by phone.",2023,True
+LAW-174,5,Kept us calm during a hard time.,2022,True
+LAW-174,5,Replied quickly and was always prepared.,2024,True
+LAW-174,3,"Helpful, but the papers came at the last minute.",2026,True
+LAW-175,5,Honest about the chances from the first day.,2020,True
+LAW-175,5,Explained every step in simple words.,2022,True
+LAW-175,2,Hearings were missed and we were not told.,2023,True
+LAW-176,5,Kept us calm during a hard time.,2025,True
+LAW-176,5,Honest about the chances from the first day.,2025,True
+LAW-176,3,"Helpful, but the papers came at the last minute.",2023,True
+LAW-177,5,Knew the papers better than we did.,2022,True
+LAW-177,5,Honest about the chances from the first day.,2024,True
+LAW-177,2,Did not explain what was happening.,2024,True
+LAW-178,5,Kept us calm during a hard time.,2020,True
+LAW-178,5,Honest about the chances from the first day.,2023,True
+LAW-178,3,"The result was fine, although it took longer than promised.",2024,True
+LAW-179,5,Explained every step in simple words.,2026,True
+LAW-179,5,The fee was clear and nothing was added later.,2026,True
+LAW-179,3,"Good work, but it was hard to reach by phone.",2023,True
+LAW-180,5,Explained every step in simple words.,2026,True
+LAW-180,5,Honest about the chances from the first day.,2026,True
+LAW-180,3,"Good work, but it was hard to reach by phone.",2025,True
+LAW-181,5,Honest about the chances from the first day.,2026,True
+LAW-181,5,Replied quickly and was always prepared.,2025,True
+LAW-181,3,"The result was fine, although it took longer than promised.",2025,True
+LAW-182,5,Replied quickly and was always prepared.,2025,True
+LAW-182,5,Honest about the chances from the first day.,2022,True
+LAW-182,3,"Good work, but it was hard to reach by phone.",2023,True
+LAW-183,5,Replied quickly and was always prepared.,2021,True
+LAW-183,5,Knew the papers better than we did.,2023,True
+LAW-183,3,"Good work, but it was hard to reach by phone.",2025,True
+LAW-184,5,Replied quickly and was always prepared.,2023,True
+LAW-184,5,Kept us calm during a hard time.,2022,True
+LAW-184,2,Hearings were missed and we were not told.,2025,True
+LAW-185,5,Honest about the chances from the first day.,2024,True
+LAW-185,5,Explained every step in simple words.,2026,True
+LAW-185,2,Did not explain what was happening.,2023,True
+LAW-186,5,Explained every step in simple words.,2024,True
+LAW-186,5,Replied quickly and was always prepared.,2024,True
+LAW-186,3,"Good work, but it was hard to reach by phone.",2024,True
+LAW-187,5,Explained every step in simple words.,2022,True
+LAW-187,5,The fee was clear and nothing was added later.,2024,True
+LAW-187,3,"The result was fine, although it took longer than promised.",2026,True
+LAW-188,5,Replied quickly and was always prepared.,2021,True
+LAW-188,5,The fee was clear and nothing was added later.,2020,True
+LAW-188,3,"The result was fine, although it took longer than promised.",2022,True
+LAW-189,5,Knew the papers better than we did.,2025,True
+LAW-189,5,The fee was clear and nothing was added later.,2025,True
+LAW-189,3,"Good work, but it was hard to reach by phone.",2025,True
+LAW-190,5,Kept us calm during a hard time.,2022,True
+LAW-190,5,The fee was clear and nothing was added later.,2026,True
+LAW-190,3,"The result was fine, although it took longer than promised.",2021,True
+LAW-191,5,Knew the papers better than we did.,2025,True
+LAW-191,5,Honest about the chances from the first day.,2026,True
+LAW-191,2,Did not explain what was happening.,2024,True
+LAW-192,5,Knew the papers better than we did.,2025,True
+LAW-192,5,Kept us calm during a hard time.,2025,True
+LAW-192,3,"The result was fine, although it took longer than promised.",2025,True
+LAW-193,5,Kept us calm during a hard time.,2023,True
+LAW-193,5,Knew the papers better than we did.,2026,True
+LAW-193,3,"The result was fine, although it took longer than promised.",2025,True
+LAW-194,5,Replied quickly and was always prepared.,2022,True
+LAW-195,5,Kept us calm during a hard time.,2023,True
+LAW-195,5,Replied quickly and was always prepared.,2025,True
+LAW-195,3,"Good work, but it was hard to reach by phone.",2024,True
+LAW-196,5,Explained every step in simple words.,2020,True
+LAW-196,5,Kept us calm during a hard time.,2024,True
+LAW-196,3,"The result was fine, although it took longer than promised.",2022,True
+LAW-197,5,Replied quickly and was always prepared.,2022,True
+LAW-197,5,Honest about the chances from the first day.,2020,True
+LAW-197,2,Did not explain what was happening.,2024,True
+LAW-198,5,Honest about the chances from the first day.,2025,True
+LAW-198,5,Replied quickly and was always prepared.,2024,True
+LAW-198,3,"Good work, but it was hard to reach by phone.",2022,True
+LAW-199,5,Kept us calm during a hard time.,2023,True
+LAW-199,5,Replied quickly and was always prepared.,2025,True
+LAW-199,3,"The result was fine, although it took longer than promised.",2022,True
+LAW-200,5,Honest about the chances from the first day.,2025,True
+LAW-200,5,The fee was clear and nothing was added later.,2025,True
+LAW-200,3,"Good work, but it was hard to reach by phone.",2025,True

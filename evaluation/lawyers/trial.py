@@ -10,10 +10,10 @@ import sys
 import time
 from pathlib import Path
 
-from evaluation.lawyers.data import load
-from evaluation.lawyers.match import STATES, Need, by_keywords, find, understand
 from legalmind.config import Settings
 from legalmind.errors import AppError
+from legalmind.lawyers.data import load
+from legalmind.lawyers.match import STATES, Need, by_keywords, find, understand
 from legalmind.llm import build_gateway
 
 # Problem, expected area, city, spoken language, highest fee

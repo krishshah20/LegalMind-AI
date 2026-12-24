@@ -9,7 +9,8 @@ An agent that reads legal documents, compares contracts and cites the page behin
 - **Reads** PDF, scanned PDF, images, DOCX and TXT. Pages without text go through OCR, and photos with little text can be described by a vision model.
 - **Searches** with vectors and BM25 together, merges both with Reciprocal Rank Fusion, then reranks with a cross-encoder.
 - **Plans** each request with LangGraph: questions, research, summaries, comparisons, extraction, clauses, risks and full contract reviews, chained when needed. A chat can also search the web, if you turn it on.
-- **Listens and speaks.** Ask by voice, and have answers read aloud by your browser.
+- **Listens and speaks** English, Hindi and Gujarati, in text and in voice.
+- **Finds lawyers.** A second assistant matches a problem with lawyers and answers questions about their practice and past cases. All 200 lawyers, their cases and their reviews are made up, so no request reaches anyone.
 - **Checks itself.** Citations that point nowhere are removed. Extracted items whose quote is not in the document are dropped.
 - **Asks first.** Deleting a document pauses the agent until you approve.
 - **Writes for the reader.** A lawyer, a student and a business user get the same facts, written differently. The role is chosen once and kept with the account.

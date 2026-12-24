@@ -122,7 +122,7 @@ function DocumentPicker({ chosen, onDone, onClose }: { chosen: string[]; onDone:
 }
 
 /** The language of the answers, of voice questions and of the main screens. Saved for every device. */
-function LanguageSwitch() {
+export function LanguageSwitch() {
   const user = useUser()
   const { setUser } = useSession()
   const notify = useNotify()
@@ -144,7 +144,7 @@ function LanguageSwitch() {
 /** The text goes into the question box to be checked. It is never sent by itself. */
 const LONGEST_QUESTION = 120_000
 
-function Voice({ onText, disabled }: { onText: (text: string) => void; disabled: boolean }) {
+export function Voice({ onText, disabled }: { onText: (text: string) => void; disabled: boolean }) {
   const [state, setState] = useState<'idle' | 'recording' | 'reading'>('idle')
   const recorder = useRef<MediaRecorder | null>(null)
   const notify = useNotify()

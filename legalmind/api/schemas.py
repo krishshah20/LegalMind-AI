@@ -9,6 +9,7 @@ from legalmind.accounts import Role
 from legalmind.config import RetrievalMode
 from legalmind.ingestion.extract import FileType
 from legalmind.languages import Language
+from legalmind.lawyers.directory import Hiring
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)]
 Id = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{32}$")]
@@ -226,3 +227,95 @@ class DiagnosticsResponse(BaseModel):
     seconds: dict[str, float]
     skipped: list[str]
     chunks: list[DiagnosticChunk]
+
+
+# Lawyers
+
+LawyerId = Annotated[str, StringConstraints(pattern=r"^LAW-\d{3}$")]
+
+
+class LawyerTurn(Body):
+    role: Literal["user", "assistant"]
+    content: str = Field(max_length=4000)
+
+
+class LawyerQuestion(Body):
+    message: Text
+    history: list[LawyerTurn] = Field(default=[], max_length=10)
+    shown: list[LawyerId] = Field(default=[], max_length=20)
+    hiring: Hiring = "client"
+
+
+class LawyerCase(BaseModel):
+    id: str
+    area: str
+    title: str
+    year: int
+    court: str
+    outcome: str
+    summary: str
+
+
+class LawyerReview(BaseModel):
+    stars: int
+    text: str
+    year: int
+
+
+class LawyerCard(BaseModel):
+    id: str
+    name: str
+    enrolment_number: str
+    city: str
+    state: str
+    areas: list[str]
+    years_experience: int
+    languages: list[str]
+    online: bool
+    free_legal_aid: bool
+    taking_clients: bool
+    open_to_law_firms: bool
+    fee: int | None
+    rating: float | None
+    review_count: int | None
+    case_count: int
+    outcomes: dict[str, int]
+    reasons: list[str]
+
+
+class LawyerProfile(LawyerCard):
+    cases: list[LawyerCase]
+    reviews: list[LawyerReview]
+
+
+class LawyerReply(BaseModel):
+    text: str
+    notice: str
+    lawyers: list[LawyerCard]
+    cases: list[LawyerCase]
+
+
+class LawyerList(BaseModel):
+    total: int
+    lawyers: list[LawyerCard]
+
+
+class LawyerOptions(BaseModel):
+    areas: list[str]
+    cities: list[str]
+    languages: list[str]
+
+
+class HireRequest(Body):
+    hiring: Hiring
+    about: Annotated[str, StringConstraints(strip_whitespace=True, min_length=10, max_length=2000)]
+
+
+class HireResponse(BaseModel):
+    id: str
+    lawyer_id: str
+    lawyer_name: str
+    city: str
+    hiring: Hiring
+    about: str
+    created_at: datetime

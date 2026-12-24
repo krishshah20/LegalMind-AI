@@ -155,7 +155,10 @@ def test_account_role_and_logout(page):
     page.get_by_role("button", name="Log out").click()
     expect(page).to_have_url(re.compile("/login$"))
     page.go_back()
-    expect(page.get_by_role("heading", name="Log in")).to_be_visible()
+    # Only the public front page, with nothing from the account.
+    expect(page.get_by_role("heading", name=re.compile("Understand the paper"))).to_be_visible()
+    expect(page.get_by_text("Asha")).to_have_count(0)
+    page.get_by_role("link", name="Log in").click()
 
     page.get_by_label("Email").fill("asha@example.com")
     page.get_by_label("Password", exact=True).fill("not the password")
@@ -289,6 +292,46 @@ def test_language_changes_screens_answers_and_reading(page, ai):
     expect(page.get_by_text("No voice is available right now")).to_be_visible()
 
 
+def test_find_a_lawyer_and_hire(page, ai):
+    page.goto("/")
+    expect(page.get_by_role("heading", name=re.compile("Then find the lawyer"))).to_be_visible()
+    register(page)
+    page.get_by_role("link", name="Lawyers").first.click()
+    need = {"intent": "find", "lawyers": [], "area": "tenancy", "city": "Pune"}
+    ai.replies["Reading"] = {**need, "language": "", "max_fee": 2500, "in_danger": False}
+    page.get_by_role("button", name="My landlord in Pune will not return my deposit").click()
+    expect(page.get_by_text("Works in Pune").first).to_be_visible()
+    shot(page, "lawyers-found")
+
+    ai.replies["Reading"] = {**ai.replies["Reading"], "intent": "about", "lawyers": ["LAW-056"]}
+    ai.replies["text"] = "Two of the listed cases were won [CASE-0444][CASE-0445]."
+    box = page.get_by_label("Your question about lawyers")
+    box.fill("What has the first one won?")
+    box.press("Enter")
+    expect(page.get_by_text("The cases in this answer")).to_be_visible()
+    expect(page.get_by_text("Threats by loan recovery agents")).to_be_visible()
+    shot(page, "lawyers-about")
+
+    page.get_by_role("link", name="Adv. Neha Agarwal").last.click()
+    expect(page.get_by_role("heading", name="Past cases")).to_be_visible()
+    page.get_by_role("button", name="Ask for a consultation").click()
+    page.get_by_label("What do you need help with?").fill("My deposit of 60,000 was not returned.")
+    shot(page, "lawyers-hire")
+    page.get_by_role("button", name="Send request").click()
+    expect(page.get_by_text("My deposit of 60,000 was not returned.")).to_be_visible()
+    page.get_by_role("button", name="Withdraw").click()
+    expect(page.get_by_role("heading", name="No requests yet")).to_be_visible()
+
+    page.get_by_role("link", name="Lawyer assistant").click()
+    expect(page.get_by_text("What has the first one won?")).to_be_visible()
+    page.get_by_role("link", name="Browse all").click()
+    page.get_by_label("City").select_option("Surat")
+    page.get_by_label("Type of case").select_option("tenancy")
+    expect(page.get_by_text("Surat, Gujarat").first).to_be_visible()
+    page.get_by_label("Name").fill("nobody")
+    expect(page.get_by_role("heading", name="No lawyer fits these filters")).to_be_visible()
+
+
 def test_deleting_needs_a_yes_and_survives_a_reload(page):
     register(page)
     upload(page, ("lease.pdf", LEASE), ("nda.pdf", NDA))
@@ -363,11 +406,14 @@ def test_unreadable_file_is_explained(page):
     expect(page.get_by_text(re.compile("^a.exe:"))).to_be_visible()
 
 
+LAWYER_PAGES = ("/lawyers", "/lawyers/browse", "/lawyers/requests", "/lawyers/LAW-056")
+
+
 @pytest.mark.parametrize("theme", ["light", "dark"])
 def test_every_page_fits_every_screen(page, theme):
     """No page scrolls sideways, and every control has a name."""
     found = []
-    for name in ("/login", "/register", "/forgot-password"):
+    for name in ("/", "/login", "/register", "/forgot-password"):
         for size, (width, height) in SIZES.items():
             page.set_viewport_size({"width": width, "height": height})
             page.goto(name)
@@ -382,12 +428,12 @@ def test_every_page_fits_every_screen(page, theme):
     page.get_by_role("link", name="lease.pdf", exact=True).click()
     document = re.search("/documents/.+", page.url)[0]
     paths = ["/", "/ask", f"/ask/{conversation}", "/documents", document]
-    for path in [*paths, "/analyse", "/search", "/settings", "/nothing-here"]:
+    for path in [*paths, "/analyse", "/search", "/settings", "/nothing-here", *LAWYER_PAGES]:
         for size, (width, height) in SIZES.items():
             page.set_viewport_size({"width": width, "height": height})
             page.goto(path)
             expect(page.locator("main :is(h1, h2)").first).to_be_visible()
-            name = "conversation" if conversation in path else path.split("/")[1] or "home"
+            name = "conversation" if conversation in path else path[1:].replace("/", "-") or "home"
             found += layout_problems(
                 page, f"{theme}-{size}-{'document' if path == document else name}"
             )

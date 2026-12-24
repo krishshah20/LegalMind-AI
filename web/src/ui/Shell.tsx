@@ -1,4 +1,4 @@
-import { FileText, House, MessageSquareText, Plus, ScanText, Search, type LucideIcon } from 'lucide-react'
+import { FileText, House, MessageSquareText, Plus, Scale, ScanText, Search, type LucideIcon } from 'lucide-react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useWords } from '../lib/language'
 import { roleInfo } from '../lib/roles'
@@ -9,6 +9,7 @@ import { Logo, Mark } from './Logo'
 const NAV: { to: string; label: string; icon: LucideIcon }[] = [
   { to: '/', label: 'Home', icon: House },
   { to: '/ask', label: 'Ask', icon: MessageSquareText },
+  { to: '/lawyers', label: 'Lawyers', icon: Scale },
   { to: '/documents', label: 'Documents', icon: FileText },
   { to: '/analyse', label: 'Analyse', icon: ScanText },
   { to: '/search', label: 'Search', icon: Search },
