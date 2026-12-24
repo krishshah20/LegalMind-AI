@@ -109,3 +109,13 @@ def test_unavailable_lawyer_cannot_be_asked(alice, services):
     busy = next(row["id"] for row in services.lawyers.rows if row["taking_clients"] != "True")
     body = {"hiring": "client", "about": "Help with a deposit"}
     assert alice.post(f"/lawyers/{busy}/requests", json=body).status_code == 409
+
+
+def test_a_city_without_such_a_lawyer_is_said(alice, ai):
+    need = {"intent": "find", "lawyers": [], "area": "cheque_bounce", "city": "Surat"}
+    ai.replies["Reading"] = {**need, "language": "", "max_fee": 0, "in_danger": False}
+    reply = chat(alice, "cheque bounce lawyer in Surat")
+    assert "No lawyer for this is in Surat" in reply["text"]
+    assert reply["lawyers"][0]["state"] == "Gujarat"
+    ai.replies["Reading"]["city"] = ""
+    assert "Tell me your city" in chat(alice, "cheque bounce lawyer")["text"]

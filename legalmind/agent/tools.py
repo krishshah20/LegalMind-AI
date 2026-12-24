@@ -22,6 +22,7 @@ from legalmind.agent.schemas import (
 from legalmind.config import Settings
 from legalmind.errors import RequestError
 from legalmind.languages import Language, instruction, say
+from legalmind.law.book import PREPARED, LawBook
 from legalmind.library import Library
 from legalmind.llm.base import Message
 from legalmind.llm.gateway import LLMGateway, estimate_tokens
@@ -33,6 +34,7 @@ logger = logging.getLogger(__name__)
 
 M = TypeVar("M", bound=BaseModel)
 RESEARCH_QUERIES = 3
+LAW_NOTE = f"General information, not legal advice. It comes from short summaries prepared on {PREPARED}, not from the official text."
 SEVERITY_ORDER = {"high": 0, "medium": 1, "low": 2}
 
 
@@ -61,7 +63,9 @@ def format_sources(numbered: Sequence[tuple[int, dict[str, Any]]]) -> str:
     for number, source in numbered:
         text = re.sub(r"<(/?source)", r"&lt;\1", source["text"], flags=re.IGNORECASE)
         name = source["filename"].replace('"', "'")
-        place = 'type="web page"' if source.get("url") else f'pages="{pages(source)}"'
+        place = f'pages="{pages(source)}"'
+        if source.get("url"):
+            place = 'type="summary of Indian law"' if source.get("law") else 'type="web page"'
         blocks.append(f'<source id="S{number}" file="{name}" {place}>\n{text}\n</source>')
     return "\n\n".join(blocks)
 
@@ -102,17 +106,20 @@ class Toolbox:
         retrieval: RetrievalPipeline,
         llm: LLMGateway,
         web: WebSearch,
+        law: LawBook,
         settings: Settings,
     ):
         self._library = library
         self._retrieval = retrieval
         self._llm = llm
         self.web = web
+        self._law = law
         self._settings = settings
         self._tools: dict[ToolName, Callable[[ToolRequest], ToolOutput]] = {
             "legal_qa": self.legal_qa,
             "cross_document_search": self.cross_document_search,
             "legal_research": self.legal_research,
+            "indian_law": self.indian_law,
             "web_search": self.web_search,
             "summarise": self.summarise,
             "compare": self.compare,
@@ -165,6 +172,12 @@ class Toolbox:
                 if rank < len(passages):
                     unique.setdefault(passages[rank].parent_id, passages[rank])
         return ToolOutput(sources=[as_source(passage) for passage in unique.values()])
+
+    def indian_law(self, request: ToolRequest) -> ToolOutput:
+        """Sections of Indian law, from short summaries that name their source."""
+        return ToolOutput(
+            sources=self._law.search(request.query), notes=[say(LAW_NOTE, request.language)]
+        )
 
     def web_search(self, request: ToolRequest) -> ToolOutput:
         """Never sees the documents. The query is shown, so the user knows what was sent out."""

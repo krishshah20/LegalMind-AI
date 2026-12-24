@@ -38,7 +38,7 @@ export function Home() {
         </div>
       ) : (
         <div className="mt-8">
-          <Composer onSend={ask} chosen={chosen} onChoose={setChosen} web={web} onWeb={setWeb} placeholder={t('Ask about your documents')} autoFocus />
+          <Composer onSend={ask} chosen={chosen} onChoose={setChosen} web={web} onWeb={setWeb} placeholder={t('Ask about your documents or Indian law')} autoFocus />
           {ready && (
             <ul className="mt-3 flex flex-col items-start gap-0.5">
               {role.questions.map(t).map((question) => (

@@ -16,6 +16,7 @@ WORDS: dict[Language, dict[str, str]] = {
     "hi": {
         "I could not find this in your documents.": "मुझे यह आपके दस्तावेज़ों में नहीं मिला।",
         "For a question about the law in general, turn on Web below the question box.": "कानून के बारे में आम सवाल के लिए, सवाल के बॉक्स के नीचे वेब चालू करें।",
+        "General information, not legal advice. It comes from short summaries prepared on 24 December 2026, not from the official text.": "यह सामान्य जानकारी है, कानूनी सलाह नहीं। यह 24 दिसंबर 2026 को बने छोटे सारांशों से है, कानून के सरकारी पाठ से नहीं।",
         "Nothing matching this request was found.": "इससे मेल खाने वाली कोई जानकारी नहीं मिली।",
         "No clauses were found.": "कोई खंड नहीं मिला।",
         "No risky terms were identified in the text.": "इस पाठ में कोई जोखिम वाली शर्त नहीं पहचानी गई।",
@@ -37,6 +38,7 @@ WORDS: dict[Language, dict[str, str]] = {
     "gu": {
         "I could not find this in your documents.": "મને આ તમારા દસ્તાવેજોમાં મળ્યું નથી.",
         "For a question about the law in general, turn on Web below the question box.": "કાયદા વિશેના સામાન્ય સવાલ માટે, સવાલના બોક્સની નીચે વેબ ચાલુ કરો.",
+        "General information, not legal advice. It comes from short summaries prepared on 24 December 2026, not from the official text.": "આ સામાન્ય માહિતી છે, કાનૂની સલાહ નથી. તે 24 ડિસેમ્બર 2026ના રોજ બનાવેલા ટૂંકા સારાંશમાંથી છે, કાયદાના સરકારી લખાણમાંથી નહીં.",
         "Nothing matching this request was found.": "આને મળતી કોઈ માહિતી મળી નથી.",
         "No clauses were found.": "કોઈ કલમ મળી નથી.",
         "No risky terms were identified in the text.": "આ લખાણમાં કોઈ જોખમી શરત ઓળખાઈ નથી.",

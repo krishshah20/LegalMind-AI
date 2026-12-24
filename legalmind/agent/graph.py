@@ -39,6 +39,7 @@ PROGRESS = {
     "legal_qa": "Searching your documents",
     "cross_document_search": "Searching across your documents",
     "legal_research": "Researching several angles",
+    "indian_law": "Looking up Indian law",
     "web_search": "Searching the web",
     "summarise": "Reading and summarising",
     "compare": "Comparing clause by clause",
@@ -224,7 +225,12 @@ class LegalAgent:
             # The planner has not read the documents, so this would be invented.
             if state["plan_attempts"] >= MAX_PLAN_ATTEMPTS:
                 question = plan.standalone_question.strip() or state["question"]
-                step = PlanStep(tool="legal_qa", query=question, documents=[], depends_on=[])
+                step = PlanStep(
+                    tool="legal_qa" if labels else "indian_law",
+                    query=question,
+                    documents=[],
+                    depends_on=[],
+                )
                 logger.warning("The planner answered by itself, searching instead")
                 return {
                     "plan": {**plan.model_dump(), "reply": "", "steps": [step.model_dump()]},
@@ -232,7 +238,8 @@ class LegalAgent:
                 }
             problems.append(
                 "`reply` may only greet or ask something back, without facts or numbers, and must "
-                "end with a question mark. To answer from the documents, plan a legal_qa step."
+                "end with a question mark. To answer from the documents, plan a legal_qa step. For the "
+                "law in general, plan an indian_law step."
             )
         if len(plan.steps) > self._settings.max_plan_steps:
             problems.append(f"Use at most {self._settings.max_plan_steps} steps.")
@@ -427,11 +434,18 @@ class LegalAgent:
                         seen.add(group[rank][1]["parent_id"])
                         chosen.append(group[rank])
         parts = [f"Question: {question}", *finished, format_sources(chosen)]
-        web = any(source.get("url") for _, source in chosen)
-        system = prompts.ANSWER + (prompts.WEB_ANSWER if web else "")
+        web = any(source.get("url") and not source.get("law") for _, source in chosen)
+        law = any(source.get("law") for _, source in chosen)
+        system = (
+            prompts.ANSWER
+            + (prompts.WEB_ANSWER if web else "")
+            + (prompts.LAW_ANSWER if law else "")
+        )
+        if chosen and not finished and all(source.get("law") for _, source in chosen):
+            system = prompts.LAW_ONLY
         pieces = []
         messages = ask(system, "\n\n".join(filter(None, parts)), style, language)
-        for piece in self._llm.stream(messages, english=language == "en"):
+        for piece in self._llm.stream(messages, english=language == "en" and not law):
             pieces.append(piece)
             on_piece(piece)
         return "".join(pieces)
@@ -441,7 +455,11 @@ class LegalAgent:
         notes = list(state["notes"])
         used_search = any(not r["text"] and not r["error"] for r in state["results"])
         if used_search and not citations and answer != say(NOT_FOUND, state.get("language", "en")):
-            notes.append("This answer has no citation, so check it against your documents.")
+            law = all(r["tool"] == "indian_law" for r in state["results"])
+            notes.append(
+                "This answer has no citation, so check it "
+                + ("with a lawyer." if law else "against your documents.")
+            )
         return {"answer": answer, "citations": citations, "notes": notes}
 
 

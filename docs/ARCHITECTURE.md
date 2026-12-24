@@ -12,6 +12,7 @@
 | `legalmind/agent` | Plan, tools, approval, citations |
 | `legalmind/chat.py` | Conversations and history |
 | `legalmind/llm` | Model gateway and providers |
+| `legalmind/law/` | Short summaries of Indian law with their sources, and the search over them |
 | `legalmind/lawyers/` | The lawyer assistant, the list and hiring requests. The data is made up |
 | `legalmind/speech.py` | Voice questions and reading answers aloud, optional |
 | `legalmind/vision.py` | Photo descriptions, optional |

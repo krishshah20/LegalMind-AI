@@ -23,7 +23,7 @@ def plan(prompt: str) -> dict:
     question = prompt.rsplit("\n", 1)[-1]
     labels = re.findall(r"^- (D\d+): (.+)$", prompt, re.MULTILINE)
     named = [label for label, name in labels if name.lower() in question.lower()]
-    tool = "legal_qa"
+    tool = "legal_qa" if labels else "indian_law"
     for word, candidate in (
         ("delete", "delete_document"),
         ("compare", "compare"),

@@ -8,6 +8,7 @@ ToolName = Literal[
     "legal_qa",
     "cross_document_search",
     "legal_research",
+    "indian_law",
     "web_search",
     "summarise",
     "compare",

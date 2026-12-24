@@ -1,6 +1,7 @@
-import { Check, Copy, Globe, Square, Volume2 } from 'lucide-react'
+import { Check, Copy, Globe, Scale, Square, Volume2 } from 'lucide-react'
 import { memo, useEffect, useId, useMemo, useState, type ReactNode } from 'react'
 import Markdown, { type Components } from 'react-markdown'
+import { useNavigate } from 'react-router'
 import remarkGfm from 'remark-gfm'
 import { message } from '../lib/api'
 import { pages, spoken } from '../lib/format'
@@ -75,7 +76,8 @@ export const AnswerText = memo(function AnswerText({ answer, active, onCite }: P
   )
 })
 
-export function Answer({ answer, active, onCite }: Props) {
+/** With `question`, the reader can take the same problem to the lawyer assistant. */
+export function Answer({ answer, active, onCite, question }: Props & { question?: string }) {
   const t = useWords()
   return (
     <div className="space-y-5">
@@ -89,7 +91,7 @@ export function Answer({ answer, active, onCite }: Props) {
                 <button type="button" aria-pressed={active === citation.marker} onClick={() => onCite(citation)}
                   className="hover:bg-sunken aria-pressed:bg-tape-soft flex w-full items-center gap-2.5 rounded-control px-2 py-1.5 text-left text-sm">
                   <span className="cite m-0! text-[0.72rem]!">{citation.marker.slice(1)}</span>
-                  {citation.url && <Globe size={15} className="text-muted shrink-0" aria-label="Web page" />}
+                  {citation.url && <Globe size={15} className="text-muted shrink-0" aria-label="Page on the web" />}
                   <span className="truncate">{citation.filename}</span>
                   {!citation.url && <span className="text-muted shrink-0">{pages(citation)}</span>}
                 </button>
@@ -99,13 +101,14 @@ export function Answer({ answer, active, onCite }: Props) {
         </section>
       )}
       {answer.notes.length > 0 && <div className="space-y-1.5">{answer.notes.map((note) => <Warning key={note}>{note}</Warning>)}</div>}
-      <Actions content={answer.content} />
+      <Actions content={answer.content} question={question} />
     </div>
   )
 }
 
-function Actions({ content }: { content: string }) {
+function Actions({ content, question }: { content: string; question?: string }) {
   const t = useWords()
+  const navigate = useNavigate()
   const notify = useNotify()
   const [copied, setCopied] = useState(false)
   const [speaking, setSpeaking] = useState(false)
@@ -125,11 +128,12 @@ function Actions({ content }: { content: string }) {
     }
   }
   return (
-    <div className="no-print -ml-3 flex">
+    <div className="no-print -ml-3 flex flex-wrap">
       <Button look="quiet" icon={copied ? Check : Copy} onClick={copy}>{t(copied ? 'Copied' : 'Copy')}</Button>
       {'AudioContext' in window && (
         <Button look="quiet" icon={speaking ? Square : Volume2} onClick={speak}>{t(speaking ? 'Stop reading' : 'Read aloud')}</Button>
       )}
+      {question && <Button look="quiet" icon={Scale} onClick={() => navigate('/lawyers', { state: { problem: { question, answer: spoken(content) } } })}>{t('Find a lawyer for this')}</Button>}
     </div>
   )
 }

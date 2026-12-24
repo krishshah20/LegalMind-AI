@@ -98,10 +98,10 @@ def test_all_models_down(gateway, ai):
 
 
 def test_short_rate_limit_waits_as_told(gateway, ai, clock):
-    ai.headers = {"retry-after": "7"}
+    ai.headers = {"retry-after": "2"}
     ai.script = [(429, "rate_limit_exceeded")]
     assert gateway.complete(ASK).model == PRIMARY
-    assert clock.sleeps == [7]
+    assert clock.sleeps == [2]
 
 
 def test_long_rate_limit_uses_fallback_until_it_ends(gateway, ai, clock):
@@ -258,3 +258,10 @@ def test_unavailable_error_names_the_setting(gateway, ai):
     ai.error = (404, "model_not_found")
     with pytest.raises(ModelUnavailableError, match="LLM_ROUTES"):
         gateway.complete(ASK)
+
+
+def test_a_long_wait_is_skipped_when_another_model_is_free(gateway, ai, clock):
+    ai.headers = {"retry-after": "12"}
+    ai.script = [(429, "rate_limit_exceeded")]
+    assert gateway.complete(ASK).model == FALLBACK
+    assert clock.sleeps == []

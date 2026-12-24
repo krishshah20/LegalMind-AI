@@ -35,6 +35,7 @@ T = TypeVar("T")
 M = TypeVar("M", bound=BaseModel)
 
 RETIRED_MODEL_PAUSE_SECONDS = 300
+FAST_SWITCH = 3.0  # longest wait in seconds when another model could answer
 AVAILABILITY_CACHE_SECONDS = 60
 
 _calls: ContextVar[list[LLMResult] | None] = ContextVar("llm_calls", default=None)
@@ -164,7 +165,7 @@ class LLMGateway:
                     self._record_failure(route, error, attempt)
                     if sent:
                         raise
-                    wait = self._wait_before_retry(error, attempt)
+                    wait = self._wait_before_retry(error, attempt, self._others(routes, index))
                     if wait is not None:
                         self._sleep(wait)
                         attempt += 1
@@ -233,7 +234,9 @@ class LLMGateway:
                 last_error = paused
                 continue
             try:
-                return self._run_route(route, messages, schema, check, used_fallback=index > 0)
+                return self._run_route(
+                    route, messages, schema, check, index > 0, self._others(routes, index)
+                )
             except LLMError as error:
                 if not error.fallback:
                     raise
@@ -249,9 +252,10 @@ class LLMGateway:
         schema: dict[str, Any] | None,
         check: Callable[[str], T],
         used_fallback: bool,
+        others: bool,
     ) -> tuple[LLMResult, T]:
         try:
-            result = self._call_with_retries(route, messages, schema, used_fallback)
+            result = self._call_with_retries(route, messages, schema, used_fallback, others)
             return result, check(result.text)
         except LLMInvalidOutputError as error:
             logger.warning("Invalid model output, asking once more", extra={"model": route.label})
@@ -261,7 +265,9 @@ class LLMGateway:
                 "content": "Your last reply was empty or did not follow the required format."
                 f"{detail}\nAnswer again, following the required format exactly.",
             }
-            result = self._call_with_retries(route, [*messages, repair], schema, used_fallback)
+            result = self._call_with_retries(
+                route, [*messages, repair], schema, used_fallback, others
+            )
             return result, check(result.text)
 
     def _call_with_retries(
@@ -270,6 +276,7 @@ class LLMGateway:
         messages: list[Message],
         schema: dict[str, Any] | None,
         used_fallback: bool,
+        others: bool,
     ) -> LLMResult:
         attempt = 0
         while True:
@@ -278,7 +285,7 @@ class LLMGateway:
                 reply = route.provider.complete(route.model, messages, schema)
             except LLMError as error:
                 self._record_failure(route, error, attempt)
-                wait = self._wait_before_retry(error, attempt)
+                wait = self._wait_before_retry(error, attempt, others)
                 if wait is None:
                     raise
                 self._sleep(wait)
@@ -295,13 +302,18 @@ class LLMGateway:
             self._record_success(route, result)
             return result
 
-    def _wait_before_retry(self, error: LLMError, attempt: int) -> float | None:
+    def _others(self, routes: list[Route], index: int) -> bool:
+        """Whether a later model could answer now."""
+        return any(self._paused_error(route) is None for route in routes[index + 1 :])
+
+    def _wait_before_retry(self, error: LLMError, attempt: int, others: bool) -> float | None:
         """Seconds to wait, or None when this model should not be tried again."""
         if not error.retry or attempt >= self._max_retries:
             return None
         wait = self._backoff * 2**attempt * random.uniform(0.5, 1.5)
         if error.retry_after is not None:
-            if error.retry_after > self._max_wait:
+            # The user is waiting, so a free model is better than a long pause.
+            if error.retry_after > (min(FAST_SWITCH, self._max_wait) if others else self._max_wait):
                 return None
             wait = max(wait, error.retry_after)
         return min(wait, self._max_wait)

@@ -332,6 +332,22 @@ def test_find_a_lawyer_and_hire(page, ai):
     expect(page.get_by_role("heading", name="No lawyer fits these filters")).to_be_visible()
 
 
+def test_ask_about_the_law_then_find_a_lawyer(page, ai):
+    register(page)
+    page.get_by_role("link", name="Ask", exact=True).first.click()
+    ai.replies["text"] = "Up to 3 years, or a fine, or both [S1]."
+    page.get_by_role("button", name="What is the punishment for theft?").click()
+    page.get_by_role("button", name=re.compile("Source 1")).first.click()
+    expect(page.get_by_text("BNS").first).to_be_visible()
+    shot(page, "law-answer")
+    page.keyboard.press("Escape")
+    need = {"intent": "find", "lawyers": [], "area": "criminal_defence", "city": ""}
+    ai.replies["Reading"] = {**need, "language": "", "max_fee": 0, "in_danger": False}
+    page.get_by_role("button", name="Find a lawyer for this").click()
+    expect(page.get_by_text("Handles criminal defence").first).to_be_visible()
+    shot(page, "law-to-lawyer")
+
+
 def test_deleting_needs_a_yes_and_survives_a_reload(page):
     register(page)
     upload(page, ("lease.pdf", LEASE), ("nda.pdf", NDA))

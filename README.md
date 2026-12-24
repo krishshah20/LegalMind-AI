@@ -10,6 +10,7 @@ An agent that reads legal documents, compares contracts and cites the page behin
 - **Searches** with vectors and BM25 together, merges both with Reciprocal Rank Fusion, then reranks with a cross-encoder.
 - **Plans** each request with LangGraph: questions, research, summaries, comparisons, extraction, clauses, risks and full contract reviews, chained when needed. A chat can also search the web, if you turn it on.
 - **Listens and speaks** English, Hindi and Gujarati, in text and in voice.
+- **Explains Indian law.** Questions about offences, bail, FIR, cheque bounce, rent, consumer rights and more are answered from 76 short summaries, each linked to its source. They are not the official text and no lawyer has reviewed them.
 - **Finds lawyers.** A second assistant matches a problem with lawyers and answers questions about their practice and past cases. All 200 lawyers, their cases and their reviews are made up, so no request reaches anyone.
 - **Checks itself.** Citations that point nowhere are removed. Extracted items whose quote is not in the document are dropped.
 - **Asks first.** Deleting a document pauses the agent until you approve.

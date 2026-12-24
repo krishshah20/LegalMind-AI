@@ -17,6 +17,7 @@ from legalmind.db import Db, connect, ensure_indexes, ensure_search_indexes
 from legalmind.errors import AppError
 from legalmind.ingestion.extract import Ocr
 from legalmind.ingestion.ocr import OcrEngine
+from legalmind.law.book import LawBook
 from legalmind.lawyers.assistant import LawyerAssistant
 from legalmind.lawyers.directory import Directory
 from legalmind.library import Library
@@ -71,7 +72,9 @@ class Services:
             settings,
         )
         self.web = WebSearch(settings, reranker)
-        self._toolbox = Toolbox(self.library, self.retrieval, self.llm, self.web, settings)
+        self._toolbox = Toolbox(
+            self.library, self.retrieval, self.llm, self.web, LawBook(embedder), settings
+        )
         self._checkpointer = checkpointer
         self._prepared = False
         self._lock = threading.Lock()

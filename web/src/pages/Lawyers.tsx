@@ -110,14 +110,17 @@ export function LawyerChat() {
   const [busy, setBusy] = useState(false)
   const box = useRef<HTMLTextAreaElement>(null)
   const last = useRef<HTMLLIElement>(null)
-  const about = (useLocation().state as { about?: { id: string; name: string } } | null)?.about
+  const navigate = useNavigate()
+  const given = useLocation().state as { about?: { id: string; name: string }; problem?: { question: string; answer: string } } | null
+  const about = given?.about
   useEffect(() => { if (about) setText(`${about.name}: `); box.current?.focus({ preventScroll: true }) }, [about])
   const opened = useRef(turns)
   useEffect(() => { if (turns !== opened.current) last.current?.scrollIntoView({ block: 'start' }) }, [turns])
 
-  const ask = async (question: string) => {
+  /** `answer` is what the document assistant said about the same problem. */
+  const ask = async (question: string, answer = '') => {
     if (!question.trim() || busy) return
-    const before = turns.filter((turn) => turn.reply)
+    const before = answer ? [] : turns.filter((turn) => turn.reply)
     // "The first one" means the last list, also after a question about one lawyer in it.
     const lists = before.map((turn) => turn.reply!.lawyers.map((one) => one.id))
     const list = lists.findLast((ids) => ids.length > 1) ?? []
@@ -128,7 +131,7 @@ export function LawyerChat() {
     try {
       const reply = await api<LawyerReply>('POST', '/lawyers/chat', {
         message: question.trim(), hiring, shown,
-        history: before.slice(-5).flatMap((turn) => [{ role: 'user', content: turn.question }, { role: 'assistant', content: turn.reply!.text }]),
+        history: answer ? [{ role: 'assistant', content: answer.slice(0, 1500) }] : before.slice(-5).flatMap((turn) => [{ role: 'user', content: turn.question }, { role: 'assistant', content: turn.reply!.text }]),
       })
       setTurns([...before, { question, reply }])
     } catch (error) {
@@ -137,6 +140,15 @@ export function LawyerChat() {
       setBusy(false)
     }
   }
+  // A problem brought over from an answer. Cleared from the address, so going back does not ask again.
+  const brought = useRef(false)
+  useEffect(() => {
+    if (!given?.problem || brought.current) return
+    brought.current = true
+    const { question, answer } = given.problem
+    navigate('/lawyers', { replace: true })
+    void ask(`${t('Find a lawyer for this problem:')} ${question}`.slice(0, 4000), answer)
+  })
   return (
     <>
       <Head />

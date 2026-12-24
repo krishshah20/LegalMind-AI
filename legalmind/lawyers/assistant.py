@@ -79,6 +79,8 @@ TEXTS: dict[Language, dict[str, str]] = {
         "none": "No lawyer in the list fits this. Try another city, a higher fee or a different "
         "type of case.",
         "unknown_city": "There is no lawyer in {city} in the list, so these can meet online.",
+        "none_in_city": "No lawyer for this is in {city}, so the nearest others are shown.",
+        "which_city": "Tell me your city to see lawyers near you.",
         "ask": "What is the problem about, and in which city? For example: my landlord in Pune "
         "will not return my deposit.",
         "other": "I can find a lawyer for your problem, and answer questions about a lawyer's "
@@ -93,6 +95,8 @@ TEXTS: dict[Language, dict[str, str]] = {
         "और बजट, फिर अनुभव। समीक्षाओं से क्रम नहीं बदलता।",
         "one": "यह वकील आपकी बताई ज़रूरत से मेल खाते हैं।",
         "none": "सूची में ऐसा कोई वकील नहीं है। दूसरा शहर, ज़्यादा फ़ीस या दूसरी तरह का मामला आज़माएँ।",
+        "none_in_city": "इसके लिए {city} में कोई वकील नहीं है, इसलिए सबसे पास के दूसरे वकील दिखाए हैं।",
+        "which_city": "अपने पास के वकील देखने के लिए अपना शहर बताइए।",
         "unknown_city": "सूची में {city} का कोई वकील नहीं है, इसलिए ये ऑनलाइन मिल सकते हैं।",
         "ask": "समस्या किस बारे में है, और किस शहर में? जैसे: पुणे में मेरा मकान मालिक जमा राशि वापस नहीं कर रहा।",
         "other": "मैं आपकी समस्या के लिए वकील ढूँढ सकता हूँ, और किसी वकील के काम और पुराने मामलों के बारे में "
@@ -106,6 +110,8 @@ TEXTS: dict[Language, dict[str, str]] = {
         "બજેટ, પછી અનુભવ. સમીક્ષાઓથી ક્રમ બદલાતો નથી.",
         "one": "આ વકીલ તમારી જરૂરિયાતને અનુરૂપ છે.",
         "none": "યાદીમાં આવો કોઈ વકીલ નથી. બીજું શહેર, વધારે ફી અથવા બીજા પ્રકારનો કેસ અજમાવો.",
+        "none_in_city": "આ માટે {city}માં કોઈ વકીલ નથી, તેથી નજીકના બીજા વકીલ બતાવ્યા છે.",
+        "which_city": "તમારી નજીકના વકીલ જોવા માટે તમારું શહેર જણાવો.",
         "unknown_city": "યાદીમાં {city}ના કોઈ વકીલ નથી, તેથી આ વકીલો ઓનલાઇન મળી શકે છે.",
         "ask": "સમસ્યા શેના વિશે છે, અને કયા શહેરમાં? જેમ કે: પુણેમાં મારો મકાનમાલિક ડિપોઝિટ પાછી આપતો નથી.",
         "other": "હું તમારી સમસ્યા માટે વકીલ શોધી શકું છું, અને કોઈ વકીલના કામ અને જૂના કેસ વિશે જણાવી "
@@ -207,8 +213,12 @@ class LawyerAssistant:
         if not lawyers:
             return self._answer(text["none"], notice=notice)
         said = text["one"] if len(lawyers) == 1 else text["found"].format(n=len(lawyers))
+        if not need.city:
+            said += " " + text["which_city"]
         if need.city and need.city not in STATES:
             said = text["unknown_city"].format(city=need.city)
+        elif need.city and all(row["city"] != need.city for row in lawyers):
+            said = text["none_in_city"].format(city=need.city)
         return self._answer(said, lawyers, notice)
 
     def _named(self, names: list[str]) -> list[str]:

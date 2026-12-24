@@ -140,7 +140,7 @@ export function Ask() {
   const fresh = messages?.length === 0 && !running
   const box = (
     <Composer busy={!!running && !running.problem} locked={!!approval || messages === null} chosen={chosen} onChoose={setChosen} web={web} onWeb={setWeb} draft={draft} autoFocus
-      placeholder={approval ? 'Answer the request above first' : t(fresh ? 'Ask about your documents' : 'Ask a follow-up question')}
+      placeholder={approval ? 'Answer the request above first' : t(fresh ? 'Ask about your documents or Indian law' : 'Ask a follow-up question')}
       onSend={(text) => { setDraft(''); void send({ question: text, documents: chosen, web }) }} />
   )
   const heading = 'font-serif text-[1.55rem] leading-snug font-medium tracking-[-0.012em] whitespace-pre-line [overflow-wrap:anywhere]'
@@ -169,8 +169,13 @@ export function Ask() {
                   </ul>
                 ) : documents && (
                   <div className="mt-3 space-y-5">
-                    <p className="text-muted">{documents.length ? 'Your documents are not ready yet. You can ask as soon as one has been read.' : 'Add a document first. Answers come from what you add.'}</p>
-                    <FilePicker look="primary" />
+                    <p className="text-muted">{t('Ask about Indian law now, or add a document to ask about it.')}</p>
+                    <ul className="border-line divide-line divide-y border-y">
+                      {['What is the punishment for theft?', 'My cheque bounced. What can I do?', 'How do I get bail?'].map(t).map((text) => (
+                        <li key={text}><button type="button" onClick={() => send({ question: text, documents: [], web })} className="hover:bg-sunken/70 w-full px-2 py-3.5 text-left font-serif text-[1.12rem]">{text}</button></li>
+                      ))}
+                    </ul>
+                    <FilePicker />
                   </div>
                 )}
               </div>
@@ -182,7 +187,7 @@ export function Ask() {
                   {exchange.question && <h2 className={heading}>{exchange.question}</h2>}
                   {exchange.answers.map(({ at, row }) => (
                     <div key={at} className="mt-5">
-                      <Answer answer={row} active={source?.at === at ? source.marker : undefined} onCite={cite(at)} />
+                      <Answer answer={row} active={source?.at === at ? source.marker : undefined} onCite={cite(at)} question={exchange.question || undefined} />
                     </div>
                   ))}
                   {isLast && approval && (
